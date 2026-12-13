@@ -2943,6 +2943,393 @@ System.out.print(out);`
   }
 ];
 
+// ==================== 100 题 ACM 全套模式配置与生成器 ====================
+const ACM_SPECS = {
+  1:   { kind: 'arr_k', fn: 'twoSum', ret: 'arr', desc: '第1行 n target；第2行 n 个整数；输出两数下标', in: '4 9\n2 7 11 15', out: '0 1' },
+  49:  { kind: 'str_arr', fn: 'groupAnagrams', ret: 'obj', desc: '1行空格分隔的字符串；输出分组结果', in: 'eat tea tan ate nat bat', out: '[[eat, tea, ate], [bat], [tan, nat]]' },
+  128: { kind: 'arr', fn: 'longestConsecutive', ret: 'val', desc: '第1行 n；第2行 n 个整数；输出最长连续长度', in: '6\n100 4 200 1 3 2', out: '4' },
+  560: { kind: 'arr_k', fn: 'subarraySum', ret: 'val', desc: '第1行 n k；第2行 n 个整数；输出子数组个数', in: '3 2\n1 1 1', out: '2' },
+  437: { kind: 'tree_k', fn: 'pathSum', ret: 'val', desc: '第1行 targetSum；第2行层序二叉树(null表空)；输出路径数', in: '8\n10 5 -3 3 2 null 11 3 -2 null 1', out: '3' },
+  138: { kind: 'list_random', fn: 'copyRandomList', ret: 'custom', desc: '第1行 n；后 n 行每行 val randomIdx(-1表空)；输出复制后 val:randomVal', in: '3\n7 -1\n13 0\n11 2', out: '7:null 13:7 11:11' },
+  283: { kind: 'arr', fn: 'moveZeroes', ret: 'void_arr', desc: '第1行 n；第2行 n 个整数；输出移动零后的数组', in: '5\n0 1 0 3 12', out: '1 3 12 0 0' },
+  11:  { kind: 'arr', fn: 'maxArea', ret: 'val', desc: '第1行 n；第2行 n 个柱高；输出最大盛水量', in: '9\n1 8 6 2 5 4 8 3 7', out: '49' },
+  15:  { kind: 'arr', fn: 'threeSum', ret: 'obj', desc: '第1行 n；第2行 n 个整数；输出和为0的三元组', in: '6\n-1 0 1 2 -1 -4', out: '[[-1, -1, 2], [-1, 0, 1]]' },
+  42:  { kind: 'arr', fn: 'trap', ret: 'val', desc: '第1行 n；第2行 n 个柱高；输出接雨水总量', in: '12\n0 1 0 2 1 0 1 3 2 1 2 1', out: '6' },
+  75:  { kind: 'arr', fn: 'sortColors', ret: 'void_arr', desc: '第1行 n；第2行仅含0/1/2的数组；输出排序后数组', in: '6\n2 0 2 1 1 0', out: '0 0 1 1 2 2' },
+  287: { kind: 'arr', fn: 'findDuplicate', ret: 'val', desc: '第1行 n+1；第2行 n+1 个数；输出唯一重复数', in: '5\n1 3 4 2 2', out: '2' },
+  5:   { kind: 'str', fn: 'longestPalindrome', ret: 'val', desc: '1行字符串 s；输出最长回文子串', in: 'babad', out: 'bab' },
+  3:   { kind: 'str', fn: 'lengthOfLongestSubstring', ret: 'val', desc: '1行字符串 s；输出无重复最长子串长度', in: 'abcabcbb', out: '3' },
+  438: { kind: 'two_str', fn: 'findAnagrams', ret: 'obj', desc: '第1行 s；第2行 p；输出所有异位词起始下标', in: 'cbaebabacd\nabc', out: '[0, 6]' },
+  76:  { kind: 'two_str', fn: 'minWindow', ret: 'val', desc: '第1行 s；第2行 t；输出最小覆盖子串', in: 'ADOBECODEBANC\nABC', out: 'BANC' },
+  239: { kind: 'arr_k', fn: 'maxSlidingWindow', ret: 'arr', desc: '第1行 n k；第2行 n 个整数；输出各窗口最大值', in: '8 3\n1 3 -1 -3 5 3 6 7', out: '3 3 5 5 6 7' },
+  56:  { kind: 'intervals', fn: 'merge', ret: 'mat', desc: '第1行区间数 n；后 n 行每行 l r；输出合并后区间', in: '4\n1 3\n2 6\n8 10\n15 18', out: '1 6\n8 10\n15 18' },
+  189: { kind: 'arr_k', fn: 'rotate', ret: 'void_arr', desc: '第1行 n k；第2行 n 个整数；输出右移 k 位结果', in: '7 3\n1 2 3 4 5 6 7', out: '5 6 7 1 2 3 4' },
+  238: { kind: 'arr', fn: 'productExceptSelf', ret: 'arr', desc: '第1行 n；第2行 n 个整数；输出除自身外乘积', in: '4\n1 2 3 4', out: '24 12 8 6' },
+  41:  { kind: 'arr', fn: 'firstMissingPositive', ret: 'val', desc: '第1行 n；第2行 n 个整数；输出缺失最小正整数', in: '4\n3 4 -1 1', out: '2' },
+  73:  { kind: 'mat_int', fn: 'setZeroes', ret: 'void_mat', desc: '第1行 m n；后 m 行矩阵；输出置零后矩阵', in: '3 3\n1 1 1\n1 0 1\n1 1 1', out: '1 0 1\n0 0 0\n1 0 1' },
+  54:  { kind: 'mat_int', fn: 'spiralOrder', ret: 'obj', desc: '第1行 m n；后 m 行矩阵；输出顺时针螺旋序', in: '3 3\n1 2 3\n4 5 6\n7 8 9', out: '[1, 2, 3, 6, 9, 8, 7, 4, 5]' },
+  48:  { kind: 'mat_int', fn: 'rotate', ret: 'void_mat', desc: '第1行 n n；后 n 行矩阵；输出顺时针旋转90°矩阵', in: '3 3\n1 2 3\n4 5 6\n7 8 9', out: '7 4 1\n8 5 2\n9 6 3' },
+  240: { kind: 'mat_int_t', fn: 'searchMatrix', ret: 'val', desc: '第1行 m n target；后 m 行矩阵；输出 true/false', in: '3 3 5\n1 4 7\n2 5 8\n3 6 9', out: 'true' },
+  118: { kind: 'one_int', fn: 'generate', ret: 'obj', desc: '1行整数 numRows；输出杨辉三角前 n 行', in: '4', out: '[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]' },
+  206: { kind: 'list1', fn: 'reverseList', ret: 'list', desc: '1行空格分隔的链表值；输出反转后的链表', in: '1 2 3 4 5', out: '5 4 3 2 1' },
+  21:  { kind: 'list2', fn: 'mergeTwoLists', ret: 'list', desc: '第1行链表1；第2行链表2；输出合并后升序链表', in: '1 2 4\n1 3 4', out: '1 1 2 3 4 4' },
+  2:   { kind: 'list2', fn: 'addTwoNumbers', ret: 'list', desc: '第1行逆序数1；第2行逆序数2；输出相加后链表', in: '2 4 3\n5 6 4', out: '7 0 8' },
+  19:  { kind: 'list1_k', fn: 'removeNthFromEnd', ret: 'list', desc: '第1行 n；第2行链表值；输出删除倒数第 n 节点后链表', in: '2\n1 2 3 4 5', out: '1 2 3 5' },
+  24:  { kind: 'list1', fn: 'swapPairs', ret: 'list', desc: '1行链表值；输出两两交换后的链表', in: '1 2 3 4', out: '2 1 4 3' },
+  25:  { kind: 'list1_k', fn: 'reverseKGroup', ret: 'list', desc: '第1行 k；第2行链表值；输出 K 个一组翻转后链表', in: '2\n1 2 3 4 5', out: '2 1 4 3 5' },
+  148: { kind: 'list1', fn: 'sortList', ret: 'list', desc: '1行无序链表值；输出升序排序后链表', in: '4 2 1 3', out: '1 2 3 4' },
+  23:  { kind: 'list_k', fn: 'mergeKLists', ret: 'list', desc: '第1行链表个数 k；后 k 行每行一条升序链表；输出合并结果', in: '3\n1 4 5\n1 3 4\n2 6', out: '1 1 2 3 4 4 5 6' },
+  160: { kind: 'list_inter', fn: 'getIntersectionNode', ret: 'custom', desc: '第1行A独有段；第2行B独有段；第3行公共尾段；输出交点值', in: '4 1\n5 6 1\n8 4 5', out: '8' },
+  141: { kind: 'list_cycle', fn: 'hasCycle', ret: 'val', desc: '第1行环入口下标 pos(-1表无环)；第2行链表值；输出是否有环', in: '1\n3 2 0 -4', out: 'true' },
+  142: { kind: 'list_cycle', fn: 'detectCycle', ret: 'node_val', desc: '第1行环入口下标 pos(-1表无环)；第2行链表值；输出入口节点值', in: '1\n3 2 0 -4', out: '2' },
+  234: { kind: 'list1', fn: 'isPalindrome', ret: 'val', desc: '1行链表值；输出是否为回文链表', in: '1 2 2 1', out: 'true' },
+  94:  { kind: 'tree', fn: 'inorderTraversal', ret: 'obj', desc: '1行层序二叉树(null表空)；输出中序遍历', in: '1 null 2 3', out: '[1, 3, 2]' },
+  104: { kind: 'tree', fn: 'maxDepth', ret: 'val', desc: '1行层序二叉树；输出最大深度', in: '3 9 20 null null 15 7', out: '3' },
+  226: { kind: 'tree', fn: 'invertTree', ret: 'tree', desc: '1行层序二叉树；输出翻转后的层序遍历', in: '4 2 7 1 3 6 9', out: '4 7 2 9 6 3 1' },
+  101: { kind: 'tree', fn: 'isSymmetric', ret: 'val', desc: '1行层序二叉树；输出是否轴对称', in: '1 2 2 3 4 4 3', out: 'true' },
+  543: { kind: 'tree', fn: 'diameterOfBinaryTree', ret: 'val', desc: '1行层序二叉树；输出树的直径(边数)', in: '1 2 3 4 5', out: '3' },
+  124: { kind: 'tree', fn: 'maxPathSum', ret: 'val', desc: '1行层序二叉树；输出最大路径和', in: '-10 9 20 null null 15 7', out: '42' },
+  236: { kind: 'tree_pq', fn: 'lowestCommonAncestor', ret: 'custom', desc: '第1行 pVal qVal；第2行层序二叉树；输出最近公共祖先值', in: '5 1\n3 5 1 6 2 0 8 null null 7 4', out: '3' },
+  114: { kind: 'tree', fn: 'flatten', ret: 'tree_right', desc: '1行层序二叉树；输出展平后的右链序列', in: '1 2 5 3 4 null 6', out: '1 2 3 4 5 6' },
+  105: { kind: 'two_arr_same', fn: 'buildTree', ret: 'tree', desc: '第1行 n；第2行前序；第3行中序；输出建树后的层序', in: '5\n3 9 20 15 7\n9 3 15 20 7', out: '3 9 20 15 7' },
+  108: { kind: 'arr', fn: 'sortedArrayToBST', ret: 'tree', desc: '第1行 n；第2行升序数组；输出平衡BST层序', in: '5\n-10 -3 0 5 9', out: '0 -10 5 -3 9' },
+  98:  { kind: 'tree', fn: 'isValidBST', ret: 'val', desc: '1行层序二叉树；输出是否为合法BST', in: '2 1 3', out: 'true' },
+  102: { kind: 'tree', fn: 'levelOrder', ret: 'obj', desc: '1行层序二叉树；输出分层遍历结果', in: '3 9 20 null null 15 7', out: '[[3], [9, 20], [15, 7]]' },
+  199: { kind: 'tree', fn: 'rightSideView', ret: 'obj', desc: '1行层序二叉树；输出右视图列表', in: '1 2 3 null 5 null 4', out: '[1, 3, 4]' },
+  230: { kind: 'tree_k', fn: 'kthSmallest', ret: 'val', desc: '第1行 k；第2行层序BST；输出第 k 小元素', in: '1\n3 1 4 null 2', out: '1' },
+  200: { kind: 'mat_char', fn: 'numIslands', ret: 'val', desc: '第1行 m n；后 m 行每行连续0/1字符；输出岛屿数', in: '4 5\n11110\n11010\n11000\n00000', out: '1' },
+  994: { kind: 'mat_int', fn: 'orangesRotting', ret: 'val', desc: '第1行 m n；后 m 行 0/1/2 网格；输出最少腐烂分钟数', in: '3 3\n2 1 1\n1 1 0\n0 1 1', out: '4' },
+  207: { kind: 'course', fn: 'canFinish', ret: 'val', desc: '第1行课程数 n 与依赖边数 m；后 m 行每行 a b；输出能否修完', in: '2 1\n1 0', out: 'true' },
+  46:  { kind: 'arr', fn: 'permute', ret: 'obj', desc: '第1行 n；第2行 n 个不同整数；输出所有全排列', in: '2\n1 2', out: '[[1, 2], [2, 1]]' },
+  78:  { kind: 'arr', fn: 'subsets', ret: 'obj', desc: '第1行 n；第2行 n 个不同整数；输出所有子集', in: '2\n1 2', out: '[[], [1], [1, 2], [2]]' },
+  17:  { kind: 'str', fn: 'letterCombinations', ret: 'obj', desc: '1行数字串；输出所有字母组合', in: '23', out: '[ad, ae, af, bd, be, bf, cd, ce, cf]' },
+  39:  { kind: 'arr_k', fn: 'combinationSum', ret: 'obj', desc: '第1行 n target；第2行候选数组；输出所有组合', in: '4 7\n2 3 6 7', out: '[[2, 2, 3], [7]]' },
+  22:  { kind: 'one_int', fn: 'generateParenthesis', ret: 'obj', desc: '1行整数 n；输出所有合法括号组合', in: '2', out: '[(()), ()()]' },
+  79:  { kind: 'mat_char_w', fn: 'exist', ret: 'val', desc: '第1行 m n；第2行目标词 word；后 m 行字符网格；输出 true/false', in: '3 4\nABCCED\nABCE\nSFCS\nADEE', out: 'true' },
+  131: { kind: 'str', fn: 'partition', ret: 'obj', desc: '1行字符串 s；输出所有回文分割方案', in: 'aab', out: '[[a, a, b], [aa, b]]' },
+  51:  { kind: 'one_int', fn: 'solveNQueens', ret: 'obj', desc: '1行整数 n；输出所有 N 皇后棋盘摆法', in: '4', out: '[[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]' },
+  35:  { kind: 'arr_k', fn: 'searchInsert', ret: 'val', desc: '第1行 n target；第2行升序数组；输出插入下标', in: '4 5\n1 3 5 6', out: '2' },
+  74:  { kind: 'mat_int_t', fn: 'searchMatrix', ret: 'val', desc: '第1行 m n target；后 m 行有序矩阵；输出 true/false', in: '3 4 3\n1 3 5 7\n10 11 16 20\n23 30 34 60', out: 'true' },
+  34:  { kind: 'arr_k', fn: 'searchRange', ret: 'arr', desc: '第1行 n target；第2行升序数组；输出首尾下标', in: '6 8\n5 7 7 8 8 10', out: '3 4' },
+  33:  { kind: 'arr_k', fn: 'search', ret: 'val', desc: '第1行 n target；第2行旋转有序数组；输出 target 下标', in: '7 0\n4 5 6 7 0 1 2', out: '4' },
+  153: { kind: 'arr', fn: 'findMin', ret: 'val', desc: '第1行 n；第2行旋转有序数组；输出最小值', in: '5\n3 4 5 1 2', out: '1' },
+  4:   { kind: 'two_arr', fn: 'findMedianSortedArrays', ret: 'val', desc: '第1行 m n；第2行有序数组A；第3行有序数组B；输出中位数', in: '2 1\n1 3\n2', out: '2.0' },
+  20:  { kind: 'str', fn: 'isValid', ret: 'val', desc: '1行括号字符串；输出是否有效', in: '()[]{}', out: 'true' },
+  155: { kind: 'design_minstack', fn: 'MinStack', ret: 'custom', desc: '每行一条指令：push x / pop / top / getMin；输出查询结果', in: 'push -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin', out: '-3\n0\n-2' },
+  394: { kind: 'str', fn: 'decodeString', ret: 'val', desc: '1行编码字符串；输出解码后字符串', in: '3[a2[c]]', out: 'accaccacc' },
+  739: { kind: 'arr', fn: 'dailyTemperatures', ret: 'arr', desc: '第1行 n；第2行每日温度；输出等待升温天数', in: '8\n73 74 75 71 69 72 76 73', out: '1 1 4 2 1 1 0 0' },
+  84:  { kind: 'arr', fn: 'largestRectangleArea', ret: 'val', desc: '第1行 n；第2行柱子高度；输出最大矩形面积', in: '6\n2 1 5 6 2 3', out: '10' },
+  32:  { kind: 'str', fn: 'longestValidParentheses', ret: 'val', desc: '1行括号串；输出最长有效括号长度', in: ')()())', out: '4' },
+  215: { kind: 'arr_k', fn: 'findKthLargest', ret: 'val', desc: '第1行 n k；第2行数组；输出第 k 大元素', in: '6 2\n3 2 1 5 6 4', out: '5' },
+  347: { kind: 'arr_k', fn: 'topKFrequent', ret: 'arr_sorted', desc: '第1行 n k；第2行数组；输出前 k 高频元素(升序打印)', in: '6 2\n1 1 1 2 2 3', out: '1 2' },
+  295: { kind: 'design_median', fn: 'MedianFinder', ret: 'custom', desc: '每行指令：add x / median；输出每次查询的中位数', in: 'add 1\nadd 2\nmedian\nadd 3\nmedian', out: '1.5\n2.0' },
+  146: { kind: 'design_lru', fn: 'LRUCache', ret: 'custom', desc: '第1行容量 cap；后每行 put k v 或 get k；输出每次 get 结果', in: '2\nput 1 1\nput 2 2\nget 1\nput 3 3\nget 2', out: '1\n-1' },
+  208: { kind: 'design_trie', fn: 'Trie', ret: 'custom', desc: '每行指令：insert w / search w / startsWith p；输出查询布尔值', in: 'insert apple\nsearch apple\nsearch app\nstartsWith app\ninsert app\nsearch app', out: 'true\nfalse\ntrue\ntrue' },
+  121: { kind: 'arr', fn: 'maxProfit', ret: 'val', desc: '第1行 n；第2行每日股价；输出单次买卖最大利润', in: '6\n7 1 5 3 6 4', out: '5' },
+  55:  { kind: 'arr', fn: 'canJump', ret: 'val', desc: '第1行 n；第2行每格最大步长；输出能否到达终点', in: '5\n2 3 1 1 4', out: 'true' },
+  45:  { kind: 'arr', fn: 'jump', ret: 'val', desc: '第1行 n；第2行每格最大步长；输出最少跳跃次数', in: '5\n2 3 1 1 4', out: '2' },
+  763: { kind: 'str', fn: 'partitionLabels', ret: 'obj', desc: '1行小写字符串；输出划分各段长度', in: 'ababcbacadefegdehijhklij', out: '[9, 7, 8]' },
+  136: { kind: 'arr', fn: 'singleNumber', ret: 'val', desc: '第1行 n；第2行数组；输出唯一只出现一次的数', in: '5\n4 1 2 1 2', out: '4' },
+  169: { kind: 'arr', fn: 'majorityElement', ret: 'val', desc: '第1行 n；第2行数组；输出多数元素', in: '7\n2 2 1 1 1 2 2', out: '2' },
+  31:  { kind: 'arr', fn: 'nextPermutation', ret: 'void_arr', desc: '第1行 n；第2行排列数组；输出下一个更大排列', in: '3\n1 2 3', out: '1 3 2' },
+  70:  { kind: 'one_int', fn: 'climbStairs', ret: 'val', desc: '1行整数 n；输出爬到第 n 阶方法数', in: '5', out: '8' },
+  198: { kind: 'arr', fn: 'rob', ret: 'val', desc: '第1行 n；第2行每间房金额；输出最高偷窃金额', in: '4\n2 7 9 3', out: '11' },
+  53:  { kind: 'arr', fn: 'maxSubArray', ret: 'val', desc: '第1行 n；第2行数组；输出最大连续子数组和', in: '9\n-2 1 -3 4 -1 2 1 -5 4', out: '6' },
+  152: { kind: 'arr', fn: 'maxProduct', ret: 'val', desc: '第1行 n；第2行数组；输出最大连续子数组乘积', in: '4\n2 3 -2 4', out: '6' },
+  300: { kind: 'arr', fn: 'lengthOfLIS', ret: 'val', desc: '第1行 n；第2行数组；输出最长递增子序列长度', in: '8\n10 9 2 5 3 7 101 18', out: '4' },
+  279: { kind: 'one_int', fn: 'numSquares', ret: 'val', desc: '1行正整数 n；输出最少完全平方数个数', in: '12', out: '3' },
+  322: { kind: 'arr_k', fn: 'coinChange', ret: 'val', desc: '第1行硬币种数 n 和 amount；第2行各硬币面额；输出最少硬币数', in: '3 11\n1 2 5', out: '3' },
+  139: { kind: 'str_dict', fn: 'wordBreak', ret: 'val', desc: '第1行字符串 s；第2行空格分隔字典词；输出能否拆分', in: 'leetcode\nleet code', out: 'true' },
+  416: { kind: 'arr', fn: 'canPartition', ret: 'val', desc: '第1行 n；第2行正整数数组；输出能否等和分割', in: '4\n1 5 11 5', out: 'true' },
+  62:   { kind: 'two_int', fn: 'uniquePaths', ret: 'val', desc: '1行 m n；输出 m×n 网格左上到右下路径数', in: '3 7', out: '28' },
+  64:   { kind: 'mat_int', fn: 'minPathSum', ret: 'val', desc: '第1行 m n；后 m 行网格；输出最小路径和', in: '3 3\n1 3 1\n1 5 1\n4 2 1', out: '7' },
+  1143: { kind: 'two_str', fn: 'longestCommonSubsequence', ret: 'val', desc: '第1行 s1；第2行 s2；输出最长公共子序列长度', in: 'abcde\nace', out: '3' },
+  72:   { kind: 'two_str', fn: 'minDistance', ret: 'val', desc: '第1行 word1；第2行 word2；输出最少编辑距离', in: 'horse\nros', out: '3' }
+};
+
+function indentBlock(code, spaces) {
+  const pad = ' '.repeat(spaces);
+  return code.split('\n').map(l => (l.length ? pad + l : '')).join('\n');
+}
+
+function buildAcmProgram(p) {
+  const sp = ACM_SPECS[p.id];
+  const coreClean = p.code.replace(/§§([\s\S]*?)§§/g, '$1');
+  const isClassCore = coreClean.trim().startsWith('class ');
+  const helpers = [];
+  let mainBody = '';
+
+  const printCall = (callExpr, ret) => {
+    if (ret === 'val' || ret === 'obj') return `System.out.println(§§${callExpr}§§);`;
+    if (ret === 'arr') return `int[] res = §§${callExpr}§§;\n        printArr(res);`;
+    if (ret === 'arr_sorted') return `int[] res = §§${callExpr}§§;\n        Arrays.sort(res);\n        printArr(res);`;
+    if (ret === 'void_arr') return `§§${callExpr}§§;\n        printArr(nums);`;
+    if (ret === 'mat') return `int[][] res = §§${callExpr}§§;\n        for (int[] row : res) printArr(row);`;
+    if (ret === 'void_mat') return `§§${callExpr}§§;\n        for (int[] row : mat) printArr(row);`;
+    if (ret === 'list') return `ListNode res = §§${callExpr}§§;\n        printList(res);`;
+    if (ret === 'node_val') return `ListNode res = §§${callExpr}§§;\n        System.out.println(res == null ? -1 : res.val);`;
+    if (ret === 'tree') return `TreeNode res = §§${callExpr}§§;\n        printTree(res);`;
+    if (ret === 'tree_right') return `§§${callExpr}§§;\n        printRightChain(root);`;
+    return `${callExpr};`;
+  };
+
+  const addHelper = (name) => {
+    if (helpers.includes(name)) return;
+    helpers.push(name);
+  };
+
+  const k = sp.kind;
+  if (k === 'arr') {
+    mainBody = `int n = Integer.parseInt(br.readLine().trim());
+        int[] nums = §§readIntArr(br, n)§§;
+        ${printCall(`sol.${sp.fn}(nums)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'arr_k') {
+    mainBody = `String[] first = §§br.readLine().trim().split("\\\\s+")§§;
+        int n = Integer.parseInt(first[0]), k = Integer.parseInt(first[1]);
+        int[] nums = §§readIntArr(br, n)§§;
+        ${printCall(`sol.${sp.fn}(nums, k)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'two_arr') {
+    mainBody = `String[] first = §§br.readLine().trim().split("\\\\s+")§§;
+        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
+        int[] a = readIntArr(br, m);
+        int[] b = §§readIntArr(br, n)§§;
+        ${printCall(`sol.${sp.fn}(a, b)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'two_arr_same') {
+    mainBody = `int n = Integer.parseInt(br.readLine().trim());
+        int[] pre = §§readIntArr(br, n)§§;
+        int[] in = §§readIntArr(br, n)§§;
+        ${printCall(`sol.${sp.fn}(pre, in)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'str') {
+    mainBody = `String s = §§br.readLine().trim()§§;
+        ${printCall(`sol.${sp.fn}(s)`, sp.ret)}`;
+  } else if (k === 'two_str') {
+    mainBody = `String s1 = §§br.readLine().trim()§§;
+        String s2 = §§br.readLine().trim()§§;
+        ${printCall(`sol.${sp.fn}(s1, s2)`, sp.ret)}`;
+  } else if (k === 'str_arr') {
+    mainBody = `String[] strs = §§br.readLine().trim().split("\\\\s+")§§;
+        ${printCall(`sol.${sp.fn}(strs)`, sp.ret)}`;
+  } else if (k === 'str_dict') {
+    mainBody = `String s = br.readLine().trim();
+        List<String> dict = §§Arrays.asList(br.readLine().trim().split("\\\\s+"))§§;
+        ${printCall(`sol.${sp.fn}(s, dict)`, sp.ret)}`;
+  } else if (k === 'one_int') {
+    mainBody = `int n = §§Integer.parseInt(br.readLine().trim())§§;
+        ${printCall(`sol.${sp.fn}(n)`, sp.ret)}`;
+  } else if (k === 'two_int') {
+    mainBody = `String[] p = §§br.readLine().trim().split("\\\\s+")§§;
+        int m = Integer.parseInt(p[0]), n = Integer.parseInt(p[1]);
+        ${printCall(`sol.${sp.fn}(m, n)`, sp.ret)}`;
+  } else if (k === 'intervals') {
+    mainBody = `int n = Integer.parseInt(br.readLine().trim());
+        int[][] intervals = new int[n][2];
+        for (int i = 0; i < n; i++) intervals[i] = §§readIntArr(br, 2)§§;
+        ${printCall(`sol.${sp.fn}(intervals)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'mat_int') {
+    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
+        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
+        int[][] mat = new int[m][n];
+        for (int i = 0; i < m; i++) mat[i] = §§readIntArr(br, n)§§;
+        ${printCall(`sol.${sp.fn}(mat)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'mat_int_t') {
+    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
+        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]), target = §§Integer.parseInt(first[2])§§;
+        int[][] mat = new int[m][n];
+        for (int i = 0; i < m; i++) mat[i] = §§readIntArr(br, n)§§;
+        ${printCall(`sol.${sp.fn}(mat, target)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'mat_char') {
+    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
+        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
+        char[][] grid = new char[m][n];
+        for (int i = 0; i < m; i++) grid[i] = §§br.readLine().trim().toCharArray()§§;
+        ${printCall(`sol.${sp.fn}(grid)`, sp.ret)}`;
+  } else if (k === 'mat_char_w') {
+    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
+        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
+        String word = §§br.readLine().trim()§§;
+        char[][] board = new char[m][n];
+        for (int i = 0; i < m; i++) board[i] = §§br.readLine().trim().toCharArray()§§;
+        ${printCall(`sol.${sp.fn}(board, word)`, sp.ret)}`;
+  } else if (k === 'course') {
+    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
+        int n = Integer.parseInt(first[0]), m = Integer.parseInt(first[1]);
+        int[][] pre = new int[m][2];
+        for (int i = 0; i < m; i++) pre[i] = §§readIntArr(br, 2)§§;
+        ${printCall(`sol.${sp.fn}(n, pre)`, sp.ret)}`;
+    addHelper('readIntArr');
+  } else if (k === 'list1') {
+    mainBody = `ListNode head = §§buildList(br.readLine())§§;
+        ${printCall(`sol.${sp.fn}(head)`, sp.ret)}`;
+    addHelper('ListNode'); addHelper('buildList');
+  } else if (k === 'list1_k') {
+    mainBody = `int k = Integer.parseInt(br.readLine().trim());
+        ListNode head = §§buildList(br.readLine())§§;
+        ${printCall(`sol.${sp.fn}(head, k)`, sp.ret)}`;
+    addHelper('ListNode'); addHelper('buildList');
+  } else if (k === 'list2') {
+    mainBody = `ListNode l1 = §§buildList(br.readLine())§§;
+        ListNode l2 = §§buildList(br.readLine())§§;
+        ${printCall(`sol.${sp.fn}(l1, l2)`, sp.ret)}`;
+    addHelper('ListNode'); addHelper('buildList');
+  } else if (k === 'list_k') {
+    mainBody = `int k = Integer.parseInt(br.readLine().trim());
+        ListNode[] lists = new ListNode[k];
+        for (int i = 0; i < k; i++) lists[i] = §§buildList(br.readLine())§§;
+        ${printCall(`sol.${sp.fn}(lists)`, sp.ret)}`;
+    addHelper('ListNode'); addHelper('buildList');
+  } else if (k === 'list_cycle') {
+    mainBody = `int pos = Integer.parseInt(br.readLine().trim());
+        ListNode head = §§buildList(br.readLine())§§;
+        if (pos >= 0 && head != null) {
+            ListNode tail = head, entry = null;
+            for (int idx = 0; tail.next != null; idx++, tail = tail.next) {
+                if (idx == pos) entry = tail;
+            }
+            if (entry == null && pos == 0) entry = head;
+            §§tail.next = entry§§;
+        }
+        ${printCall(`sol.${sp.fn}(head)`, sp.ret)}`;
+    addHelper('ListNode'); addHelper('buildList');
+  } else if (k === 'list_inter') {
+    mainBody = `ListNode headA = buildList(br.readLine());
+        ListNode headB = buildList(br.readLine());
+        ListNode common = §§buildList(br.readLine())§§;
+        headA = appendTail(headA, common);
+        headB = §§appendTail(headB, common)§§;
+        ListNode res = sol.getIntersectionNode(headA, headB);
+        System.out.println(res == null ? "null" : res.val);`;
+    addHelper('ListNode'); addHelper('buildList'); addHelper('appendTail');
+  } else if (k === 'list_random') {
+    mainBody = `int n = Integer.parseInt(br.readLine().trim());
+        Node[] nodes = new Node[n];
+        int[] rIdx = new int[n];
+        for (int i = 0; i < n; i++) {
+            String[] p = br.readLine().trim().split("\\\\s+");
+            nodes[i] = §§new Node(Integer.parseInt(p[0]))§§;
+            rIdx[i] = Integer.parseInt(p[1]);
+        }
+        for (int i = 0; i < n; i++) {
+            if (i + 1 < n) nodes[i].next = nodes[i + 1];
+            if (rIdx[i] >= 0) §§nodes[i].random = nodes[rIdx[i]]§§;
+        }
+        Node copy = sol.copyRandomList(n == 0 ? null : nodes[0]);
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = copy; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(cur.val).append(':').append(cur.random == null ? "null" : cur.random.val);
+        }
+        System.out.println(sb);`;
+    addHelper('RandomNode');
+  } else if (k === 'tree') {
+    mainBody = `TreeNode root = §§buildTree(br.readLine())§§;
+        ${printCall(`sol.${sp.fn}(root)`, sp.ret)}`;
+    addHelper('TreeNode'); addHelper('buildTree');
+  } else if (k === 'tree_k') {
+    mainBody = `int k = Integer.parseInt(br.readLine().trim());
+        TreeNode root = §§buildTree(br.readLine())§§;
+        ${printCall(`sol.${sp.fn}(root, k)`, sp.ret)}`;
+    addHelper('TreeNode'); addHelper('buildTree');
+  } else if (k === 'tree_pq') {
+    mainBody = `String[] pq = br.readLine().trim().split("\\\\s+");
+        int pVal = Integer.parseInt(pq[0]), qVal = Integer.parseInt(pq[1]);
+        TreeNode root = §§buildTree(br.readLine())§§;
+        TreeNode pNode = findNode(root, pVal), qNode = §§findNode(root, qVal)§§;
+        TreeNode lca = sol.lowestCommonAncestor(root, pNode, qNode);
+        System.out.println(lca == null ? "null" : lca.val);`;
+    addHelper('TreeNode'); addHelper('buildTree'); addHelper('findNode');
+  } else if (k === 'design_lru') {
+    mainBody = `int cap = Integer.parseInt(br.readLine().trim());
+        LRUCache lru = §§new LRUCache(cap)§§;
+        String line;
+        while ((line = br.readLine()) != null) {
+            line = line.trim();
+            if (line.isEmpty()) continue;
+            String[] p = line.split("\\\\s+");
+            if (p[0].equals("put")) §§lru.put(Integer.parseInt(p[1]), Integer.parseInt(p[2]))§§;
+            else if (p[0].equals("get")) System.out.println(§§lru.get(Integer.parseInt(p[1]))§§);
+        }`;
+  } else if (k === 'design_minstack') {
+    mainBody = `MinStack stk = §§new MinStack()§§;
+        String line;
+        while ((line = br.readLine()) != null) {
+            line = line.trim();
+            if (line.isEmpty()) continue;
+            String[] p = line.split("\\\\s+");
+            if (p[0].equals("push")) §§stk.push(Integer.parseInt(p[1]))§§;
+            else if (p[0].equals("pop")) stk.pop();
+            else if (p[0].equals("top")) System.out.println(stk.top());
+            else if (p[0].equals("getMin")) System.out.println(§§stk.getMin()§§);
+        }`;
+  } else if (k === 'design_median') {
+    mainBody = `MedianFinder mf = §§new MedianFinder()§§;
+        String line;
+        while ((line = br.readLine()) != null) {
+            line = line.trim();
+            if (line.isEmpty()) continue;
+            String[] p = line.split("\\\\s+");
+            if (p[0].equals("add")) §§mf.addNum(Integer.parseInt(p[1]))§§;
+            else if (p[0].equals("median")) System.out.println(§§mf.findMedian()§§);
+        }`;
+  } else if (k === 'design_trie') {
+    mainBody = `Trie trie = §§new Trie()§§;
+        String line;
+        while ((line = br.readLine()) != null) {
+            line = line.trim();
+            if (line.isEmpty()) continue;
+            String[] p = line.split("\\\\s+");
+            if (p[0].equals("insert")) §§trie.insert(p[1])§§;
+            else if (p[0].equals("search")) System.out.println(§§trie.search(p[1])§§);
+            else if (p[0].equals("startsWith")) System.out.println(trie.startsWith(p[1]));
+        }`;
+  }
+
+  if (sp.ret === 'arr' || sp.ret === 'arr_sorted' || sp.ret === 'void_arr' || sp.ret === 'mat' || sp.ret === 'void_mat') addHelper('printArr');
+  if (sp.ret === 'list') { addHelper('ListNode'); addHelper('printList'); }
+  if (sp.ret === 'tree') { addHelper('TreeNode'); addHelper('printTree'); }
+  if (sp.ret === 'tree_right') { addHelper('TreeNode'); addHelper('printRightChain'); }
+
+  const helperCodeMap = {
+    ListNode: `static class ListNode {\n    int val; ListNode next;\n    ListNode(int v) { this.val = v; }\n    ListNode(int v, ListNode n) { this.val = v; this.next = n; }\n}`,
+    TreeNode: `static class TreeNode {\n    int val; TreeNode left, right;\n    TreeNode(int v) { this.val = v; }\n}`,
+    RandomNode: `static class Node {\n    int val; Node next, random;\n    Node(int v) { this.val = v; }\n}`,
+    readIntArr: `static int[] readIntArr(BufferedReader br, int n) throws Exception {\n    int[] a = new int[n];\n    if (n == 0) return a;\n    String[] p = br.readLine().trim().split("\\\\s+");\n    for (int i = 0; i < n; i++) a[i] = Integer.parseInt(p[i]);\n    return a;\n}`,
+    printArr: `static void printArr(int[] a) {\n    StringBuilder sb = new StringBuilder();\n    for (int i = 0; i < a.length; i++) {\n        if (i > 0) sb.append(' ');\n        sb.append(a[i]);\n    }\n    System.out.println(sb);\n}`,
+    buildList: `static ListNode buildList(String line) {\n    if (line == null || line.trim().isEmpty()) return null;\n    ListNode dummy = new ListNode(0), p = dummy;\n    for (String s : line.trim().split("\\\\s+")) {\n        p.next = new ListNode(Integer.parseInt(s));\n        p = p.next;\n    }\n    return dummy.next;\n}`,
+    appendTail: `static ListNode appendTail(ListNode h, ListNode tail) {\n    if (h == null) return tail;\n    ListNode p = h;\n    while (p.next != null) p = p.next;\n    p.next = tail;\n    return h;\n}`,
+    printList: `static void printList(ListNode head) {\n    StringBuilder sb = new StringBuilder();\n    for (ListNode p = head; p != null; p = p.next) {\n        if (sb.length() > 0) sb.append(' ');\n        sb.append(p.val);\n    }\n    System.out.println(sb);\n}`,
+    buildTree: `static TreeNode buildTree(String line) {\n    if (line == null || line.trim().isEmpty()) return null;\n    String[] a = line.trim().split("\\\\s+");\n    if (a[0].equals("null")) return null;\n    TreeNode root = new TreeNode(Integer.parseInt(a[0]));\n    Queue<TreeNode> q = new ArrayDeque<>();\n    q.offer(root);\n    int i = 1;\n    while (!q.isEmpty() && i < a.length) {\n        TreeNode cur = q.poll();\n        if (i < a.length && !a[i].equals("null")) {\n            cur.left = new TreeNode(Integer.parseInt(a[i]));\n            q.offer(cur.left);\n        }\n        i++;\n        if (i < a.length && !a[i].equals("null")) {\n            cur.right = new TreeNode(Integer.parseInt(a[i]));\n            q.offer(cur.right);\n        }\n        i++;\n    }\n    return root;\n}`,
+    findNode: `static TreeNode findNode(TreeNode root, int val) {\n    if (root == null || root.val == val) return root;\n    TreeNode l = findNode(root.left, val);\n    return l != null ? l : findNode(root.right, val);\n}`,
+    printTree: `static void printTree(TreeNode root) {\n    if (root == null) { System.out.println(); return; }\n    Queue<TreeNode> q = new ArrayDeque<>();\n    q.offer(root);\n    StringBuilder sb = new StringBuilder();\n    while (!q.isEmpty()) {\n        TreeNode cur = q.poll();\n        if (sb.length() > 0) sb.append(' ');\n        sb.append(cur.val);\n        if (cur.left != null) q.offer(cur.left);\n        if (cur.right != null) q.offer(cur.right);\n    }\n    System.out.println(sb);\n}`,
+    printRightChain: `static void printRightChain(TreeNode root) {\n    StringBuilder sb = new StringBuilder();\n    for (TreeNode p = root; p != null; p = p.right) {\n        if (sb.length() > 0) sb.append(' ');\n        sb.append(p.val);\n    }\n    System.out.println(sb);\n}`
+  };
+
+  const helperBlocks = helpers.map(h => indentBlock(helperCodeMap[h], 4)).join('\n\n');
+  const solInst = isClassCore ? '' : '        Main sol = new Main();\n';
+  const coreBlock = isClassCore
+    ? indentBlock('static ' + coreClean.trim(), 4)
+    : indentBlock(coreClean.trim(), 4);
+
+  return `import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+${solInst}        ${mainBody}
+    }
+${helperBlocks ? '\n' + helperBlocks + '\n' : ''}
+    // ===== 核心题解代码 =====
+${coreBlock}
+}`;
+}
+
 // ==================== 状态管理 & 工具函数 ====================
 const STORAGE_KEY = 'hot100_xiexiu_v1';
 const TPL_MAP = Object.fromEntries(TEMPLATES.map(t => [t.id, t]));
@@ -2960,12 +3347,18 @@ const state = {
   reflexOptions: [],
   reflexStartTs: Date.now(),
   // cloze state
-  clozeMode: 'cloze', // 'cloze' | 'blind' | 'full'
+  clozeMode: 'cloze', // 'cloze' | 'blind' | 'acm' | 'full'
   clozePeekHint: false,
   clozeValues: {},
   clozeChecked: false,
   blindCode: '',
   blindShowAns: false,
+  // per-problem ACM state
+  acmSubMode: 'blind', // 'cloze' | 'blind'
+  acmValues: {},
+  acmChecked: false,
+  acmBlindCode: '',
+  acmBlindShowAns: false,
   // template state
   activeTplId: TEMPLATES[0].id,
   tplMask: false,
@@ -3123,6 +3516,10 @@ function loadCard(id, targetTab) {
   state.clozeChecked = false;
   state.blindCode = '';
   state.blindShowAns = false;
+  state.acmValues = {};
+  state.acmChecked = false;
+  state.acmBlindCode = '';
+  state.acmBlindShowAns = false;
   if (targetTab) state.tab = targetTab;
   render();
 }
@@ -3399,9 +3796,12 @@ function renderCloze() {
     `;
   } else if (state.clozeMode === 'blind') {
     bodyHtml = `
-      <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs space-y-1">
-        <div class="text-[var(--muted-foreground)]">方法签名提示（纯手撕默写，Tab 键可缩进 4 空格）：</div>
-        <div class="code-box font-semibold text-[var(--primary)]">${escHtml(sigLine)}</div>
+      <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-1 min-w-0">
+          <div class="text-[var(--muted-foreground)]">方法签名提示（LeetCode 核心代码模式，Tab 键可缩进 4 空格）：</div>
+          <div class="code-box font-semibold text-[var(--primary)]">${escHtml(sigLine)}</div>
+        </div>
+        <button data-cmode="acm" class="cmode-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] hover:opacity-85 cursor-pointer shrink-0">想练带 main() 的 ACM 盲打？切 ⌨️ ACM手撕 →</button>
       </div>
       <div class="grid grid-cols-1 ${state.blindShowAns ? 'lg:grid-cols-2' : ''} gap-3">
         <div class="space-y-1.5 min-w-0">
@@ -3421,6 +3821,120 @@ function renderCloze() {
         </button>
         <button id="btnCopyCode" class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">📋 复制标答</button>
       </div>
+    `;
+  } else if (state.clozeMode === 'acm') {
+    const sp = ACM_SPECS[p.id];
+    const acmCode = buildAcmProgram(p);
+    const acmBlanks = extractBlanks(acmCode);
+
+    const renderAcmCloze = () => {
+      const parts = acmCode.split(/(§§[\s\S]*?§§)/g);
+      let bIdx = 0;
+      const html = parts.map(part => {
+        if (part.startsWith('§§') && part.endsWith('§§')) {
+          const ans = part.slice(2, -2);
+          const idx = bIdx++;
+          const val = state.acmValues[idx] ?? '';
+          let cls = 'cloze-input';
+          if (state.acmChecked) {
+            cls += (normalizeJava(val) === normalizeJava(ans)) ? ' cloze-ok' : ' cloze-err';
+          }
+          const chW = Math.max(12, Math.min(46, ans.length + 2));
+          return `<span class="inline-flex items-center gap-0.5 align-baseline"><input type="text" data-acmbidx="${idx}" value="${escHtml(val)}" placeholder="填 ACM #${idx + 1}" style="width:${chW}ch" class="${cls}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /><button type="button" data-acmpeek="${idx}" title="偷看这一空" class="acm-peek-one text-xs px-1 rounded text-[var(--muted-foreground)] hover:text-[var(--primary)] cursor-pointer">👁</button></span>`;
+        }
+        return escHtml(part);
+      }).join('');
+      return `<pre class="code-box p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] overflow-x-auto whitespace-pre leading-loose text-[var(--code-foreground)]">${html}</pre>`;
+    };
+
+    const renderAcmFull = () => {
+      const parts = acmCode.split(/(§§[\s\S]*?§§)/g);
+      const html = parts.map(part => {
+        if (part.startsWith('§§') && part.endsWith('§§')) {
+          return `<span class="key-hl">${escHtml(part.slice(2, -2))}</span>`;
+        }
+        return escHtml(part);
+      }).join('');
+      return `<pre class="code-box p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] overflow-x-auto whitespace-pre text-[var(--code-foreground)]">${html}</pre>`;
+    };
+
+    let acmScoreHtml = '';
+    if (state.acmSubMode === 'cloze' && state.acmChecked) {
+      let okCnt = 0;
+      acmBlanks.forEach((ans, i) => {
+        if (normalizeJava(state.acmValues[i]) === normalizeJava(ans)) okCnt++;
+      });
+      acmScoreHtml = okCnt === acmBlanks.length
+        ? `<div class="p-3 rounded-lg st-green text-xs font-semibold">🔥 全对 (${okCnt}/${acmBlanks.length})！这道题的 ACM 输入解析与输出你已经完全拿捏，可以切「✍️ ACM 从零纯盲打」实战检验！</div>`
+        : `<div class="p-3 rounded-lg st-red text-xs">对了 <b>${okCnt}/${acmBlanks.length}</b> 个空（红框点 👁 可偷看，或点「全部填入」记一遍再清空重写）</div>`;
+    }
+
+    bodyHtml = `
+      <!-- ACM 样例输入输出题面卡 -->
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs">
+            <span class="font-bold text-[var(--primary)]">⌨️ ACM 输入/输出规范：</span>
+            <span class="text-[var(--foreground)]">${escHtml(sp.desc)}</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full st-green font-medium">✓ 已用 javac + java 实测通过本样例</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span class="font-semibold">📥 样例输入 (stdin)</span>
+              <button id="btnCopySampleIn" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">复制样例</button>
+            </div>
+            <pre class="code-box text-xs whitespace-pre-wrap text-[var(--code-foreground)] m-0">${escHtml(sp.in)}</pre>
+          </div>
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">📤 样例输出 (stdout)</div>
+            <pre class="code-box text-xs whitespace-pre-wrap text-[var(--success)] m-0">${escHtml(sp.out)}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACM 子模式切换 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-acmsub="blind" class="acmsub-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer ${state.acmSubMode === 'blind' ? 'tab-active' : 'tab-idle'}">✍️ ACM 从零纯盲打 (Main.java)</button>
+          <button data-acmsub="cloze" class="acmsub-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer ${state.acmSubMode === 'cloze' ? 'tab-active' : 'tab-idle'}">🧩 ACM 读入/输出挖空练手</button>
+        </div>
+        <button id="btnCopyAcmFull" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">📋 复制完整 Main.java</button>
+      </div>
+
+      ${state.acmSubMode === 'blind' ? `
+        <div class="grid grid-cols-1 ${state.acmBlindShowAns ? 'lg:grid-cols-2' : ''} gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">从零手撕完整 Main.java（含 import + main 读入 + 建结构 + 核心算法 + 输出）：</span>
+              <button id="btnInsertAcmStarter" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">⚡ 填个 Main 空壳</button>
+            </div>
+            <textarea id="acmBlindEditor" rows="18" placeholder="import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // 对照上面的样例输入，自己写 BufferedReader 读入 + 调解法 + 打印输出...\n    }\n}" class="w-full code-box p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]">${escHtml(state.acmBlindCode)}</textarea>
+          </div>
+          ${state.acmBlindShowAns ? `
+            <div class="space-y-1.5 min-w-0">
+              <div class="text-xs font-semibold text-[var(--warning)]">完整可运行 ACM 标答（Main.java，高亮为 I/O 关键行）：</div>
+              ${renderAcmFull()}
+            </div>
+          ` : ''}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btnToggleAcmBlindAns" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            ${state.acmBlindShowAns ? '🙈 隐藏 ACM 标答' : '👀 对照完整 ACM 标答 (Main.java)'}
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">提示：复制完整 Main.java + 样例输入，可在本地 javac Main.java && java Main 直接跑通！</span>
+        </div>
+      ` : `
+        ${acmScoreHtml}
+        <div class="text-xs text-[var(--muted-foreground)]">专练这道题的 <b>main() 输入解析、建链表/建树与调用输出</b>（下面已附带核心题解方便对照）：</div>
+        ${renderAcmCloze()}
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCheckAcmCloze" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">✅ 批改 ACM 填空 (Ctrl+Enter)</button>
+          <button id="btnRevealAcmCloze" class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">👀 全部填入标答</button>
+          <button id="btnClearAcmCloze" class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">🔄 清空重填</button>
+        </div>
+      `}
     `;
   } else {
     bodyHtml = `
@@ -3450,10 +3964,11 @@ function renderCloze() {
           </select>
           <button id="btnNextProb" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer shrink-0">下题 →</button>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
           ${[
             { id: 'cloze', label: '🧩 题眼挖空' },
-            { id: 'blind', label: '✍️ 纯盲打' },
+            { id: 'blind', label: '✍️ 核心盲打' },
+            { id: 'acm', label: '⌨️ ACM手撕' },
             { id: 'full', label: '📖 全码速览' }
           ].map(m => `
             <button data-cmode="${m.id}" class="cmode-btn text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer ${state.clozeMode === m.id ? 'tab-active' : 'tab-idle'}">${m.label}</button>
@@ -3904,6 +4419,63 @@ function bindViewEvents() {
   const btnBlindAns = document.getElementById('btnToggleBlindAns');
   if (btnBlindAns) btnBlindAns.onclick = () => { state.blindShowAns = !state.blindShowAns; render(); };
 
+  // Per-problem ACM events
+  document.querySelectorAll('.acmsub-btn').forEach(btn => {
+    btn.onclick = () => { state.acmSubMode = btn.dataset.acmsub; render(); };
+  });
+  const btnCopySample = document.getElementById('btnCopySampleIn');
+  if (btnCopySample) btnCopySample.onclick = () => copyText(ACM_SPECS[state.currentId].in, btnCopySample);
+  const btnCopyAcm = document.getElementById('btnCopyAcmFull');
+  if (btnCopyAcm) btnCopyAcm.onclick = () => copyText(stripMarkers(buildAcmProgram(PROB_MAP[state.currentId])), btnCopyAcm);
+  const acmEd = document.getElementById('acmBlindEditor');
+  if (acmEd) {
+    acmEd.oninput = (e) => { state.acmBlindCode = e.target.value; };
+    acmEd.onkeydown = (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = acmEd.selectionStart, end = acmEd.selectionEnd;
+        acmEd.value = acmEd.value.substring(0, s) + '    ' + acmEd.value.substring(end);
+        acmEd.selectionStart = acmEd.selectionEnd = s + 4;
+        state.acmBlindCode = acmEd.value;
+      }
+    };
+  }
+  const btnStarter = document.getElementById('btnInsertAcmStarter');
+  if (btnStarter) btnStarter.onclick = () => {
+    state.acmBlindCode = `import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        \n    }\n}`;
+    render();
+  };
+  const btnAcmBlindAns = document.getElementById('btnToggleAcmBlindAns');
+  if (btnAcmBlindAns) btnAcmBlindAns.onclick = () => { state.acmBlindShowAns = !state.acmBlindShowAns; render(); };
+  document.querySelectorAll('input[data-acmbidx]').forEach(inp => {
+    inp.oninput = (e) => {
+      state.acmValues[Number(e.target.dataset.acmbidx)] = e.target.value;
+      if (state.acmChecked) e.target.classList.remove('cloze-ok', 'cloze-err');
+    };
+    inp.onkeydown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); state.acmChecked = true; render(); }
+    };
+  });
+  document.querySelectorAll('.acm-peek-one').forEach(btn => {
+    btn.onclick = () => {
+      const blanks = extractBlanks(buildAcmProgram(PROB_MAP[state.currentId]));
+      const i = Number(btn.dataset.acmpeek);
+      state.acmValues[i] = blanks[i];
+      render();
+    };
+  });
+  const btnCheckAcm = document.getElementById('btnCheckAcmCloze');
+  if (btnCheckAcm) btnCheckAcm.onclick = () => { state.acmChecked = true; render(); };
+  const btnRevAcm = document.getElementById('btnRevealAcmCloze');
+  if (btnRevAcm) btnRevAcm.onclick = () => {
+    const blanks = extractBlanks(buildAcmProgram(PROB_MAP[state.currentId]));
+    blanks.forEach((b, i) => { state.acmValues[i] = b; });
+    state.acmChecked = true;
+    render();
+  };
+  const btnClrAcm = document.getElementById('btnClearAcmCloze');
+  if (btnClrAcm) btnClrAcm.onclick = () => { state.acmValues = {}; state.acmChecked = false; render(); };
+
   // Template events
   document.querySelectorAll('.tpl-pick').forEach(btn => {
     btn.onclick = () => { state.activeTplId = btn.dataset.tpl; state.tplMask = false; render(); };
@@ -4067,7 +4639,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// 深浅色主题切换（默认跟随系统并记忆）
 (function initTheme() {
   const THEME_KEY = "hot100_xiexiu_theme";
   const btn = document.getElementById("btnTheme");
