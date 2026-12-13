@@ -182,6 +182,9 @@
       <button data-tab="templates" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border cursor-pointer transition-colors">
         🧬 16大死模板
       </button>
+      <button data-tab="api_acm" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border cursor-pointer transition-colors">
+        ☕ 必会API & ACM
+      </button>
       <button data-tab="list" class="nav-tab text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border cursor-pointer transition-colors">
         🎯 全部100题红黑榜
       </button>
@@ -2745,6 +2748,201 @@ void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }`
   }
 ];
 
+// ==================== 必会 Java API & ACM 模式库 ====================
+const TOP20_IDS = new Set([146, 206, 25, 21, 160, 142, 3, 15, 42, 53, 56, 54, 102, 236, 124, 200, 46, 33, 215, 322]);
+
+const JAVA_API_GROUPS = [
+  {
+    id: 'map',
+    title: '1. HashMap / HashSet（计数、分组、反查）',
+    tip: '面试最高频 3 个一行神技：getOrDefault、merge 计数、computeIfAbsent 分组',
+    code: `Map<Integer, Integer> map = new HashMap<>();
+int v = §§map.getOrDefault(k, 0)§§;                     // 查不到给默认值
+§§map.merge(k, 1, Integer::sum)§§;                      // 计数 +1（比 put+getOrDefault 短一半）
+Map<String, List<String>> grp = new HashMap<>();
+§§grp.computeIfAbsent(key, x -> new ArrayList<>()).add(s)§§; // 异位词/建图分组一行搞定
+for (Map.Entry<Integer, Integer> e : map.entrySet()) {
+    int key = e.getKey(), val = e.getValue();
+}`
+  },
+  {
+    id: 'deque',
+    title: '2. 栈 / 队列 / 双端队列（统一用 ArrayDeque！）',
+    tip: '别用远古 Stack，别用慢吞吞 LinkedList，面试全场只写 ArrayDeque！',
+    code: `// 当栈用（括号、单调栈、DFS迭代）
+Deque<Integer> stk = new ArrayDeque<>();
+§§stk.push(x)§§; §§stk.pop()§§; stk.peek();
+
+// 当普通队列用（层序 BFS、拓扑排序）
+Queue<Integer> q = new ArrayDeque<>();
+§§q.offer(x)§§; §§q.poll()§§; q.peek();
+
+// 当双端队列用（239 滑动窗口最大值单调队列）
+Deque<Integer> dq = new ArrayDeque<>();
+§§dq.offerLast(x)§§; §§dq.pollLast()§§; dq.peekFirst(); dq.pollFirst();`
+  },
+  {
+    id: 'heap',
+    title: '3. 堆 PriorityQueue（TopK、合并K链表、对顶堆）',
+    tip: '默认小顶堆；大顶堆用 Integer.compare(b, a) 防 b - a 整数溢出！',
+    code: `PriorityQueue<Integer> minH = new PriorityQueue<>(); // 默认小顶堆
+PriorityQueue<Integer> maxH = new PriorityQueue<>(§§(a, b) -> Integer.compare(b, a)§§); // 安全大顶堆
+// 或简写：new PriorityQueue<>(Collections.reverseOrder());
+PriorityQueue<int[]> pq = new PriorityQueue<>(§§(a, b) -> Integer.compare(a[0], b[0])§§);
+pq.offer(x); pq.poll(); pq.peek();`
+  },
+  {
+    id: 'arr_list',
+    title: '4. 数组、排序与 List 互转（防回溯空数组坑）',
+    tip: '回溯加答案必须 new ArrayList<>(path)；List<int[]> 转二维数组用 toArray(new int[0][])',
+    code: `Arrays.sort(nums);
+Arrays.sort(intervals, §§(a, b) -> Integer.compare(a[0], b[0])§§); // 区间按左端点排
+§§Arrays.fill(dp, amount + 1)§§;
+boolean same = §§Arrays.equals(win, need)§§;             // O(26) 比两个计数数组
+
+List<List<Integer>> res = new ArrayList<>();
+List<Integer> path = new ArrayList<>();
+res.add(§§new ArrayList<>(path)§§);                      // 必须拷贝！否则全变空
+§§path.remove(path.size() - 1)§§;                        // 回溯撤销最后一个
+int[][] ans = §§list.toArray(new int[0][])§§;            // List<int[]> 转 int[][]`
+  },
+  {
+    id: 'str',
+    title: '5. 字符串 & StringBuilder（滑窗/回溯/解码必背）',
+    tip: 'substring(l, r) 是左闭右开 [l, r)；StringBuilder 撤销末尾用 deleteCharAt',
+    code: `char[] ca = §§s.toCharArray()§§;
+Arrays.sort(ca);
+String key = §§new String(ca)§§;                         // char[] 不能直接当 Map Key！
+String sub = s.substring(l, r);                          // 左闭右开 [l, r)
+
+StringBuilder sb = new StringBuilder();
+sb.append('(');
+§§sb.deleteCharAt(sb.length() - 1)§§;                    // 回溯撤销最后一个字符
+sb.reverse();
+boolean isNum = §§Character.isDigit(c)§§;
+int[] cnt = new int[26]; cnt[c - 'a']++;`
+  },
+  {
+    id: 'trap',
+    title: '6. Java 面试手撕 5 大高频防翻车铁律',
+    tip: '写完代码顺眼扫一遍这 5 条，能救回一半低级 WA',
+    code: `int mid = §§l + (r - l) / 2§§;                           // 防 (l + r) 溢出
+// 1) Integer 比较值用 equals()，别用 ==（超出 -128~127 缓存必翻车！）
+// 2) 比较器写 Integer.compare(a, b)，别写 a - b（负数相减溢出）
+// 3) 437 路径总和/98 验证BST 必须用 long / Long.MIN_VALUE 防 int 溢出
+// 4) 网格四方向统一背死：
+int[][] dirs = §§{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}§§;`
+  }
+];
+
+const ACM_TEMPLATES = [
+  {
+    id: 'acm_io',
+    title: '1. ACM 通用快读骨架（BufferedReader 读数组/矩阵）',
+    when: '字节 / 美团 / 华为 / 阿里手撕与笔试：自己写 Main + main() 读标准输入并打印输出',
+    pitfall: '用 Scanner.nextInt() 后如果接 nextLine() 会读到残留回车！面试直接背 BufferedReader + split("\\\\s+") 最稳！',
+    code: `import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(§§new InputStreamReader(System.in)§§);
+        int n = Integer.parseInt(br.readLine().trim());
+        String[] parts = §§br.readLine().trim().split("\\\\s+")§§;
+        int[] nums = new int[n];
+        for (int i = 0; i < n; i++) nums[i] = §§Integer.parseInt(parts[i])§§;
+
+        System.out.println(new Main().solve(nums));
+    }
+
+    int solve(int[] nums) {
+        return 0;
+    }
+}`
+  },
+  {
+    id: 'acm_list',
+    title: '2. ACM 手写链表：定义 ListNode + 数组建链表 + 打印自测',
+    when: '面试官让你在白板/ACM 环境手写反转链表、K个一组翻转、合并链表并自己跑用例',
+    pitfall: '建链表永远用 dummy 哑节点尾插；打印时加空格或 "->" 方便一眼看清结果。',
+    code: `static class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int v) { this.val = v; }
+    ListNode(int v, ListNode n) { this.val = v; this.next = n; }
+}
+
+static ListNode buildList(int[] a) {
+    ListNode dummy = new ListNode(0), p = dummy;
+    for (int x : a) {
+        §§p.next = new ListNode(x)§§;
+        p = p.next;
+    }
+    return §§dummy.next§§;
+}
+
+static void printList(ListNode head) {
+    StringBuilder sb = new StringBuilder();
+    for (ListNode p = head; p != null; p = p.next) {
+        if (sb.length() > 0) sb.append(" -> ");
+        sb.append(p.val);
+    }
+    System.out.println(sb);
+}`
+  },
+  {
+    id: 'acm_tree',
+    title: '3. ACM 手写二叉树：定义 TreeNode + 层序数组建树（支持 null）',
+    when: '面试官给你输入 "1 2 3 null 4" 让你现场建二叉树并跑层序遍历/LCA/最大路径和',
+    pitfall: '用 Queue 逐个给当前节点挂左、右孩子；遇到 "null" 或 "#" 跳过即可！',
+    code: `static class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int v) { this.val = v; }
+}
+
+// 示例输入: String[] arr = {"1", "2", "3", "null", "4"};
+static TreeNode buildTree(String[] arr) {
+    if (arr.length == 0 || arr[0].equals("null")) return null;
+    TreeNode root = new TreeNode(Integer.parseInt(arr[0]));
+    Queue<TreeNode> q = new ArrayDeque<>();
+    q.offer(root);
+    int i = 1;
+    while (!q.isEmpty() && i < arr.length) {
+        TreeNode cur = §§q.poll()§§;
+        if (i < arr.length && !arr[i].equals("null")) {
+            cur.left = new TreeNode(Integer.parseInt(arr[i]));
+            §§q.offer(cur.left)§§;
+        }
+        i++;
+        if (i < arr.length && !arr[i].equals("null")) {
+            cur.right = new TreeNode(Integer.parseInt(arr[i]));
+            §§q.offer(cur.right)§§;
+        }
+        i++;
+    }
+    return root;
+}`
+  },
+  {
+    id: 'acm_multi',
+    title: '4. 多组测试数据循环读入 + StringBuilder 批量输出',
+    when: '题目没给组数 T，要求读到 EOF 为止；或输出行数极多（防止 System.out.println 超时）',
+    pitfall: '循环里顺手跳过空行 if (line.trim().isEmpty()) continue;，最后一次性 System.out.print(out)！',
+    code: `BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+StringBuilder out = new StringBuilder();
+String line;
+while (§§(line = br.readLine()) != null§§) {
+    line = line.trim();
+    if (line.isEmpty()) continue;
+    String[] p = line.split("\\\\s+");
+    int a = Integer.parseInt(p[0]), b = Integer.parseInt(p[1]);
+    §§out.append(a + b).append('\\n')§§;
+}
+System.out.print(out);`
+  }
+];
+
 // ==================== 状态管理 & 工具函数 ====================
 const STORAGE_KEY = 'hot100_xiexiu_v1';
 const TPL_MAP = Object.fromEntries(TEMPLATES.map(t => [t.id, t]));
@@ -2755,8 +2953,9 @@ const state = {
   tab: 'reflex',
   currentId: PROBLEMS[0].id,
   // reflex state
-  reflexScope: 'TODO', // 'ALL' | 'T0' | 'TODO' | 'RED'
+  reflexScope: 'TODO', // 'ALL' | 'TOP20' | 'T0' | 'TODO' | 'RED'
   reflexFlipped: false,
+  reflexShowCode: false,
   reflexPicked: null,
   reflexOptions: [],
   reflexStartTs: Date.now(),
@@ -2770,6 +2969,11 @@ const state = {
   // template state
   activeTplId: TEMPLATES[0].id,
   tplMask: false,
+  // api & acm state
+  apiSubTab: 'api', // 'api' | 'acm'
+  apiQuizMode: false,
+  apiValues: {},
+  apiChecked: false,
   // list state
   listTier: 'ALL',
   listStatus: 'ALL',
@@ -2861,9 +3065,16 @@ function updateHeaderStats() {
   document.getElementById('statRed').textContent = red;
 }
 
+function top20Badge(id) {
+  return TOP20_IDS.has(id)
+    ? '<span class="text-xs px-2 py-0.5 rounded-full font-bold" style="background:color-mix(in srgb, var(--warning) 22%, transparent);color:var(--warning);border:1px solid color-mix(in srgb, var(--warning) 45%, transparent);">★★ 绝命20</span>'
+    : '';
+}
+
 function getReflexPool() {
   return PROBLEMS.filter(p => {
     const st = state.mastery[p.id];
+    if (state.reflexScope === 'TOP20') return TOP20_IDS.has(p.id) && st !== 'green';
     if (state.reflexScope === 'T0') return p.tier === 'T0' && st !== 'green';
     if (state.reflexScope === 'TODO') return st !== 'green';
     if (state.reflexScope === 'RED') return st === 'red' || st === 'yellow';
@@ -2903,6 +3114,7 @@ function buildReflexOptions(correctTplId) {
 function loadCard(id, targetTab) {
   state.currentId = id;
   state.reflexFlipped = false;
+  state.reflexShowCode = false;
   state.reflexPicked = null;
   state.reflexOptions = buildReflexOptions(PROB_MAP[id].tpl);
   state.reflexStartTs = Date.now();
@@ -2959,16 +3171,26 @@ function renderReflex() {
   const p = PROB_MAP[state.currentId] || PROBLEMS[0];
   const tpl = TPL_MAP[p.tpl];
   const st = state.mastery[p.id];
+  const top20Left = PROBLEMS.filter(x => TOP20_IDS.has(x.id) && state.mastery[x.id] !== 'green').length;
   const t0Left = PROBLEMS.filter(x => x.tier === 'T0' && state.mastery[x.id] !== 'green').length;
   const todoLeft = PROBLEMS.filter(x => state.mastery[x.id] !== 'green').length;
+  const redCnt = PROBLEMS.filter(x => state.mastery[x.id] === 'red').length;
   const redYellow = PROBLEMS.filter(x => state.mastery[x.id] === 'red' || state.mastery[x.id] === 'yellow').length;
 
   const scopes = [
     { id: 'TODO', label: `未秒杀 (${todoLeft})` },
+    { id: 'TOP20', label: `★★ 绝命20题 (${top20Left})` },
     { id: 'T0', label: `🔥 只刷T0必背 (${t0Left})` },
     { id: 'RED', label: `只攻红黄错题 (${redYellow})` },
     { id: 'ALL', label: `全部100题` }
   ];
+
+  const redBanner = redCnt > 0 ? `
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl st-red text-xs">
+      <span>📌 <b>每日 10 分钟复盘法：</b>你还有 <b>${redCnt}</b> 道 🔴 红牌错题，今天先专攻把它们全默一遍！</span>
+      <button id="btnDrillRedNow" class="px-2.5 py-1 rounded-lg bg-[var(--background)] text-[var(--error)] border border-[var(--error)] font-semibold cursor-pointer">立刻专攻红牌手撕 →</button>
+    </div>
+  ` : '';
 
   const letters = ['A', 'B', 'C', 'D'];
   const optionsHtml = state.reflexOptions.map((opt, idx) => {
@@ -3022,14 +3244,29 @@ function renderReflex() {
           <button data-rate="yellow" class="rate-btn text-xs font-semibold px-3 py-1.5 rounded-lg st-yellow cursor-pointer hover:opacity-90">2 模糊 🟡</button>
           <button data-rate="green" class="rate-btn text-xs font-semibold px-3 py-1.5 rounded-lg st-green cursor-pointer hover:opacity-90">3 秒杀 🟢</button>
         </div>
-        <button id="goClozeFromReflex" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
-          🧩 立刻去挖空手撕这道题 →
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnToggleReflexCode" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">
+            ${state.reflexShowCode ? '🙈 收起代码' : '📖 本页展完整代码 (C)'}
+          </button>
+          <button id="goClozeFromReflex" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
+            🧩 立刻去挖空手撕 →
+          </button>
+        </div>
       </div>
+
+      ${state.reflexShowCode ? `
+        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--warning)]">三段式翻卡 · 第三段：完整 Java 代码（高亮为题眼）</span>
+            <button id="btnCopyReflexCode" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">📋 复制代码</button>
+          </div>
+          ${renderFullCode(p)}
+        </div>
+      ` : ''}
     </div>
   ` : `
     <div class="flex items-center justify-between pt-2">
-      <span class="text-xs text-[var(--muted-foreground)]">快捷键：A/B/C/D 秒选 · Space 翻卡 · 1/2/3 标红黄绿</span>
+      <span class="text-xs text-[var(--muted-foreground)]">快捷键：A/B/C/D 秒选 · Space 翻卡 · C 展代码 · 1/2/3 标红黄绿</span>
       <button id="btnRevealReflex" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">
         想不出来，直接翻卡 (Space)
       </button>
@@ -3038,6 +3275,7 @@ function renderReflex() {
 
   return `
     <div class="space-y-3">
+      ${redBanner}
       <!-- Scope Strip -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -3055,6 +3293,7 @@ function renderReflex() {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">#${p.id}</span>
+            ${top20Badge(p.id)}
             ${tierBadge(p.tier)}
             ${statusBadge(st)}
           </div>
@@ -3229,6 +3468,7 @@ function renderCloze() {
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">#${p.id}</span>
               <h2 class="text-base sm:text-lg font-bold">${escHtml(p.title)}</h2>
+              ${top20Badge(p.id)}
               ${tierBadge(p.tier)}
               <button data-jumptpl="${p.tpl}" class="jump-tpl text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">🧬 ${escHtml(tpl.short)} ↗</button>
             </div>
@@ -3339,10 +3579,92 @@ function renderTemplates() {
   `;
 }
 
+function renderGenericSnippet(code, keyPrefix, quizMode) {
+  const parts = code.split(/(§§[\s\S]*?§§)/g);
+  let idx = 0;
+  const html = parts.map(part => {
+    if (part.startsWith('§§') && part.endsWith('§§')) {
+      const ans = part.slice(2, -2);
+      if (!quizMode) {
+        return `<span class="key-hl">${escHtml(ans)}</span>`;
+      }
+      const k = `${keyPrefix}_${idx++}`;
+      const val = state.apiValues[k] ?? '';
+      let cls = 'cloze-input';
+      if (state.apiChecked) {
+        cls += (normalizeJava(val) === normalizeJava(ans)) ? ' cloze-ok' : ' cloze-err';
+      }
+      const chW = Math.max(12, Math.min(44, ans.length + 2));
+      return `<span class="inline-flex items-center gap-0.5 align-baseline"><input type="text" data-akey="${k}" value="${escHtml(val)}" placeholder="填 API" style="width:${chW}ch" class="${cls}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /><button type="button" data-apeek="${k}" data-aans="${escHtml(ans)}" title="偷看这一空" class="api-peek text-xs px-1 rounded text-[var(--muted-foreground)] hover:text-[var(--primary)] cursor-pointer">👁</button></span>`;
+    }
+    return escHtml(part);
+  }).join('');
+  return `<pre class="code-box p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] overflow-x-auto whitespace-pre leading-loose text-[var(--code-foreground)]">${html}</pre>`;
+}
+
+function renderApiAcm() {
+  const items = state.apiSubTab === 'api' ? JAVA_API_GROUPS : ACM_TEMPLATES;
+  let scoreHtml = '';
+  if (state.apiQuizMode && state.apiChecked) {
+    let total = 0, ok = 0;
+    items.forEach(item => {
+      extractBlanks(item.code).forEach((ans, i) => {
+        total++;
+        if (normalizeJava(state.apiValues[`${item.id}_${i}`]) === normalizeJava(ans)) ok++;
+      });
+    });
+    scoreHtml = ok === total
+      ? `<div class="p-3 rounded-xl st-green text-xs font-semibold">🔥 全对 (${ok}/${total})！面试写 Java 绝不会卡在 API / 输入输出上了！</div>`
+      : `<div class="p-3 rounded-xl st-red text-xs">对了 <b>${ok}/${total}</b> 个空，红框可点旁边的 👁 单独偷看答案！</div>`;
+  }
+
+  return `
+    <div class="space-y-3">
+      <!-- Sub-tab & Quiz Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-asub="api" class="asub-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer ${state.apiSubTab === 'api' ? 'tab-active' : 'tab-idle'}">🧰 手撕必会 Java API (6组)</button>
+          <button data-asub="acm" class="asub-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer ${state.apiSubTab === 'acm' ? 'tab-active' : 'tab-idle'}">⌨️ ACM 输入输出 / 建链表 / 建树 (4套)</button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnToggleApiQuiz" class="text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer ${state.apiQuizMode ? 'tab-active' : 'tab-idle'}">
+            ${state.apiQuizMode ? '📖 切回速查模式' : '🧩 开启 API 挖空测验'}
+          </button>
+          ${state.apiQuizMode ? `
+            <button id="btnCheckApi" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">✅ 批改</button>
+            <button id="btnRevealApi" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">👀 全部填入</button>
+            <button id="btnClearApi" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">🔄 清空</button>
+          ` : ''}
+        </div>
+      </div>
+
+      ${scoreHtml}
+
+      <div class="space-y-3">
+        ${items.map(item => `
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
+                <h3 class="text-sm sm:text-base font-bold">${escHtml(item.title)}</h3>
+                ${item.tip ? `<p class="text-xs text-[var(--muted-foreground)]">💡 ${escHtml(item.tip)}</p>` : ''}
+                ${item.when ? `<p class="text-xs text-[var(--muted-foreground)]"><b class="text-[var(--primary)]">适用场景：</b>${escHtml(item.when)}</p>` : ''}
+                ${item.pitfall ? `<p class="text-xs text-[var(--muted-foreground)]"><b class="text-[var(--error)]">⚠️ 防坑：</b>${escHtml(item.pitfall)}</p>` : ''}
+              </div>
+              <button data-copyapi="${item.id}" class="copy-api text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">📋 复制</button>
+            </div>
+            ${renderGenericSnippet(item.code, item.id, state.apiQuizMode)}
+          </section>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderList() {
   const q = state.listQuery.trim().toLowerCase();
   const filtered = PROBLEMS.filter(p => {
-    if (state.listTier !== 'ALL' && p.tier !== state.listTier) return false;
+    if (state.listTier === 'TOP20') { if (!TOP20_IDS.has(p.id)) return false; }
+    else if (state.listTier !== 'ALL' && p.tier !== state.listTier) return false;
     const st = state.mastery[p.id] || 'none';
     if (state.listStatus !== 'ALL' && st !== state.listStatus) return false;
     if (state.listTpl !== 'ALL' && p.tpl !== state.listTpl) return false;
@@ -3372,6 +3694,7 @@ function renderList() {
           <div class="flex items-center gap-1.5 flex-wrap">
             ${[
               { id: 'ALL', label: `全部 (100)` },
+              { id: 'TOP20', label: `★★ 绝命20题` },
               { id: 'T0', label: `T0 必背 (${t0Cnt})` },
               { id: 'T1', label: `T1 核心 (${t1Cnt})` },
               { id: 'T2', label: `T2 保底 (${t2Cnt})` }
@@ -3409,6 +3732,7 @@ function renderList() {
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-mono text-xs font-bold text-[var(--muted-foreground)]">#${p.id}</span>
                   <span class="text-sm font-semibold">${escHtml(p.title)}</span>
+                  ${top20Badge(p.id)}
                   ${tierBadge(p.tier)}
                   <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escHtml(TPL_MAP[p.tpl].short)}</span>
                 </div>
@@ -3434,6 +3758,7 @@ function render() {
   if (state.tab === 'reflex') root.innerHTML = renderReflex();
   else if (state.tab === 'cloze') root.innerHTML = renderCloze();
   else if (state.tab === 'templates') root.innerHTML = renderTemplates();
+  else if (state.tab === 'api_acm') root.innerHTML = renderApiAcm();
   else root.innerHTML = renderList();
   bindViewEvents();
   manageTimer();
@@ -3480,6 +3805,15 @@ function bindViewEvents() {
   });
   const goCloze = document.getElementById('goClozeFromReflex');
   if (goCloze) goCloze.onclick = () => loadCard(state.currentId, 'cloze');
+  const btnRefCode = document.getElementById('btnToggleReflexCode');
+  if (btnRefCode) btnRefCode.onclick = () => { state.reflexShowCode = !state.reflexShowCode; render(); };
+  const btnCopyRef = document.getElementById('btnCopyReflexCode');
+  if (btnCopyRef) btnCopyRef.onclick = () => copyText(stripMarkers(PROB_MAP[state.currentId].code), btnCopyRef);
+  const btnDrillRed = document.getElementById('btnDrillRedNow');
+  if (btnDrillRed) btnDrillRed.onclick = () => {
+    const reds = PROBLEMS.filter(x => state.mastery[x.id] === 'red');
+    if (reds.length) loadCard(reds[Math.floor(Math.random() * reds.length)].id, 'cloze');
+  };
 
   // Cloze events
   const probSel = document.getElementById('probSelect');
@@ -3579,6 +3913,55 @@ function bindViewEvents() {
   const btnCopyTpl = document.getElementById('btnCopyTpl');
   if (btnCopyTpl) btnCopyTpl.onclick = () => copyText(TPL_MAP[state.activeTplId].skeleton, btnCopyTpl);
 
+  // API & ACM events
+  document.querySelectorAll('.asub-btn').forEach(btn => {
+    btn.onclick = () => { state.apiSubTab = btn.dataset.asub; state.apiChecked = false; render(); };
+  });
+  const btnToggleApi = document.getElementById('btnToggleApiQuiz');
+  if (btnToggleApi) btnToggleApi.onclick = () => { state.apiQuizMode = !state.apiQuizMode; state.apiChecked = false; render(); };
+  const btnCheckApi = document.getElementById('btnCheckApi');
+  if (btnCheckApi) btnCheckApi.onclick = () => { state.apiChecked = true; render(); };
+  const btnRevApi = document.getElementById('btnRevealApi');
+  if (btnRevApi) btnRevApi.onclick = () => {
+    const items = state.apiSubTab === 'api' ? JAVA_API_GROUPS : ACM_TEMPLATES;
+    items.forEach(item => {
+      extractBlanks(item.code).forEach((ans, i) => { state.apiValues[`${item.id}_${i}`] = ans; });
+    });
+    state.apiChecked = true;
+    render();
+  };
+  const btnClrApi = document.getElementById('btnClearApi');
+  if (btnClrApi) btnClrApi.onclick = () => {
+    const items = state.apiSubTab === 'api' ? JAVA_API_GROUPS : ACM_TEMPLATES;
+    items.forEach(item => {
+      extractBlanks(item.code).forEach((_, i) => { delete state.apiValues[`${item.id}_${i}`]; });
+    });
+    state.apiChecked = false;
+    render();
+  };
+  document.querySelectorAll('input[data-akey]').forEach(inp => {
+    inp.oninput = (e) => {
+      state.apiValues[e.target.dataset.akey] = e.target.value;
+      if (state.apiChecked) e.target.classList.remove('cloze-ok', 'cloze-err');
+    };
+    inp.onkeydown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); state.apiChecked = true; render(); }
+    };
+  });
+  document.querySelectorAll('.api-peek').forEach(btn => {
+    btn.onclick = () => {
+      state.apiValues[btn.dataset.apeek] = btn.dataset.aans;
+      render();
+    };
+  });
+  document.querySelectorAll('.copy-api').forEach(btn => {
+    btn.onclick = () => {
+      const all = [...JAVA_API_GROUPS, ...ACM_TEMPLATES];
+      const found = all.find(x => x.id === btn.dataset.copyapi);
+      if (found) copyText(stripMarkers(found.code), btn);
+    };
+  });
+
   // List events
   const searchEl = document.getElementById('listSearch');
   if (searchEl) {
@@ -3671,6 +4054,9 @@ window.addEventListener('keydown', (e) => {
         state.reflexFlipped = true;
         render();
       }
+    } else if (state.reflexFlipped && k === 'c') {
+      state.reflexShowCode = !state.reflexShowCode;
+      render();
     } else if (state.reflexFlipped && (k === '1' || k === '2' || k === '3')) {
       const map = { '1': 'red', '2': 'yellow', '3': 'green' };
       setMastery(state.currentId, map[k]);
