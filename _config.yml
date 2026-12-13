@@ -24,3 +24,7 @@ search:
   field: post
   content: true
   format: html
+
+# 跳过渲染的独立工具页
+skip_render:
+  - 'hot100/**'

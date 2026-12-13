@@ -9,6 +9,8 @@ const files = fs.readdirSync(root, { recursive: true }).filter(file => file.ends
 assert(files.length > 0, 'Run npm run build before checking the theme');
 let links = 0;
 for (const file of files) {
+  const normFile = file.replace(/\\/g, '/');
+  if (normFile.startsWith('hot100/')) continue;
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   assert(html.includes('<main id="main">'), `${file}: missing main landmark`);
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${file}: expected one page heading`);

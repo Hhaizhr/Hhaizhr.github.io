@@ -4,7 +4,7 @@
     <span><%= config.author %></span>
   </a>
   <nav class="main-nav" aria-label="主要导航">
-    <% [['/archives/', '文章'], ['/categories/', '分类'], ['/tags/', '标签'], ['/about/', '关于']].forEach(([path, label]) => { const active = path === '/archives/' ? is_archive() || is_post() : ('/' + page.path).startsWith(path); %>
+    <% [['/archives/', '文章'], ['/categories/', '分类'], ['/tags/', '标签'], ['/hot100/', 'HOT100'], ['/about/', '关于']].forEach(([path, label]) => { const active = path === '/archives/' ? is_archive() || is_post() : ('/' + page.path).startsWith(path); %>
       <a href="<%- url_for(path) %>" <%- active ? 'class="active" aria-current="page"' : '' %>><%= label %></a>
     <% }) %>
   </nav>
