@@ -3330,6 +3330,529 @@ ${coreBlock}
 }`;
 }
 
+// ==================== 16大模板场景示例 & 全部100题完整题面/示例/力扣原题链接 ====================
+const TPL_DEMOS = {
+  hash: '例：给数组 [2,7,11,15] 和 target=9，O(n) 找两数下标；或给 [1,1,1] 和 k=2，求有多少个连续子数组和等于 k。',
+  two_ptr: '例：给数组 [0,1,0,3,12] 原地把 0 移到末尾；或给 [-1,0,1,2,-1,-4] 找出所有和为 0 且不重复的三元组。',
+  sliding: '例：给字符串 "abcabcbb"，求不含重复字符的最长连续子串长度；或给 s="ADOBECODEBANC"、t="ABC"，求最短覆盖子串。',
+  array_mat: '例：给重叠区间 [[1,3],[2,6],[8,10]] 合并成 [[1,6],[8,10]]；或顺时针螺旋打印 m×n 矩阵所有元素。',
+  ll_ptr: '例：给单链表 1→2→3→4→5，原地反转为 5→4→3→2→1；或每 k 个一组翻转、合并两个/K个升序链表。',
+  ll_cycle: '例：判断单链表里有没有环、有环时找出入环第一个节点、找两条链表的交点、O(1) 空间判断回文链表。',
+  tree_dfs: '例：给二叉树根节点 root，求最大深度、翻转左右子树、求任意两节点最长路径（直径/最大路径和）、求最近公共祖先 LCA。',
+  tree_bfs: '例：给二叉树根节点 root，按层从上到下输出每一层的节点值（层序遍历），或输出站在右侧能看到的右视图。',
+  graph: '例：给 0/1 网格统计相连 1 的岛屿块数；或给多门课的先修依赖关系，判断能否不出现死循环把所有课修完。',
+  backtrack: '例：给数组 [1,2,3] 输出全部排列 [[1,2,3],[1,3,2],...]、全部子集、凑 target 的所有组合、合法括号组合或 N 皇后摆法。',
+  bsearch: '例：在升序数组 [1,3,5,6] 中用 O(log n) 找第一个 >= target 的位置（插入位置/首尾范围），或在旋转排序数组 [4,5,6,7,0,1,2] 中找目标值。',
+  stack: '例：判断 "()[]{}" 括号是否合法；或给每日温度 [73,74,75,71,69,72,76,73]，求每天还要等几天才升温（右边第一个更大值）。',
+  heap_design: '例：未排序数组找第 k 大/前 k 高频元素；或手写 O(1) 的 LRU 缓存（get/put 超容量淘汰最久未用）与前缀树 Trie。',
+  greedy: '例：给每日股价 [7,1,5,3,6,4] 求买卖一次最大利润；或给跳跃数组 [2,3,1,1,4] 判断能否跳到终点/最少跳几步。',
+  dp_1d: '例：爬楼梯/打家劫舍/最大连续子数组和；或给硬币 [1,2,5] 凑总额 11 求最少硬币数（完全背包）、能否平分数组和（01背包）。',
+  dp_2d: '例：m×n 网格从左上走到右下的路径数/最小路径和；或给两字符串 "horse" 和 "ros"，求最少增删改几步能互相转换（编辑距离）。'
+};
+
+const PROBLEM_DOCS = {
+  1: {
+    slug: 'two-sum',
+    detail: '给定整数数组 nums 和整数目标值 target，请你在数组中找出和为 target 的那两个整数，并返回它们的数组下标。假设每种输入只会对应一个答案，且不能重复使用同一个元素。',
+    ex: '输入：nums = [2, 7, 11, 15], target = 9\n输出：[0, 1]  （nums[0] + nums[1] = 2 + 7 = 9）'
+  },
+  49: {
+    slug: 'group-anagrams',
+    detail: '给定一个字符串数组 strs，请将「字母异位词」（字母种类和个数完全相同，只是排列顺序不同的字符串）组合在一起，按任意顺序返回分组列表。',
+    ex: '输入：strs = ["eat","tea","tan","ate","nat","bat"]\n输出：[["bat"],["nat","tan"],["ate","eat","tea"]]'
+  },
+  128: {
+    slug: 'longest-consecutive-sequence',
+    detail: '给定一个未排序的整数数组 nums（可能含重复数字），找出数字连续的最长序列的长度（序列元素不要求在原数组中连续）。要求时间复杂度 O(n)。',
+    ex: '输入：nums = [100, 4, 200, 1, 3, 2]\n输出：4  （最长连续序列是 [1, 2, 3, 4]，长度为 4）'
+  },
+  560: {
+    slug: 'subarray-sum-equals-k',
+    detail: '给定一个整数数组 nums（可包含负数和 0）和一个整数 k，请统计并返回该数组中和为 k 的「连续非空子数组」的个数。',
+    ex: '输入：nums = [1, 1, 1], k = 2\n输出：2  （前两个 [1,1] 和后两个 [1,1]）'
+  },
+  437: {
+    slug: 'path-sum-iii',
+    detail: '给定一棵二叉树的根节点 root 和整数 targetSum，求该二叉树里节点值之和等于 targetSum 的路径数目。路径不需要从根节点开始，也不需要在叶子节点结束，但必须一直向下（父→子）。',
+    ex: '输入：root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8\n输出：3  （路径 5→3、5→2→1、-3→11 的和均为 8）'
+  },
+  138: {
+    slug: 'copy-list-with-random-pointer',
+    detail: '给你一个长度为 n 的链表，每个节点除 next 指针外还包含一个 random 指针，它可以指向链表中的任意节点或 null。请构造这个链表的深拷贝并返回新头节点。',
+    ex: '输入：head = [[7,null],[13,0],[11,2]]  （[值, random指向下标]）\n输出：全新节点构成的深拷贝链表，val/next/random 结构完全一致'
+  },
+  283: {
+    slug: 'move-zeroes',
+    detail: '给定一个数组 nums，编写函数将所有 0 移动到数组的末尾，同时保持所有非零元素的相对顺序不变。必须在原数组上原地操作，不能复制新数组。',
+    ex: '输入：nums = [0, 1, 0, 3, 12]\n输出：[1, 3, 12, 0, 0]'
+  },
+  11: {
+    slug: 'container-with-most-water',
+    detail: '给定长度为 n 的整数数组 height，第 i 条垂线高度为 height[i]。找出其中两条线，使它们与 x 轴共同构成的容器可以容纳最多的水（面积 = 间距 × 两线较矮高度），返回最大水量。',
+    ex: '输入：height = [1, 8, 6, 2, 5, 4, 8, 3, 7]\n输出：49  （下标 1 的 8 与下标 8 的 7 围成 (8-1)*min(8,7) = 49）'
+  },
+  15: {
+    slug: '3sum',
+    detail: '给你一个整数数组 nums，判断是否存在三元组 [nums[i], nums[j], nums[k]] 满足下标互不相同且三数之和为 0。返回所有和为 0 且「不重复」的三元组。',
+    ex: '输入：nums = [-1, 0, 1, 2, -1, -4]\n输出：[[-1, -1, 2], [-1, 0, 1]]'
+  },
+  42: {
+    slug: 'trapping-rain-water',
+    detail: '给定 n 个非负整数表示每个宽度为 1 的柱子的高度图，计算按此排列的柱子，下雨之后一共能接多少单位雨水。',
+    ex: '输入：height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]\n输出：6  （各凹槽累计可接 6 单位雨水）'
+  },
+  75: {
+    slug: 'sort-colors',
+    detail: '给定一个仅包含红色(0)、白色(1)和蓝色(2)的数组 nums，原地对它们排序，使相同颜色相邻并按 0、1、2 顺序排列。不能直接调用库排序，要求 O(1) 空间一趟扫描。',
+    ex: '输入：nums = [2, 0, 2, 1, 1, 0]\n输出：[0, 0, 1, 1, 2, 2]'
+  },
+  287: {
+    slug: 'find-the-duplicate-number',
+    detail: '给定包含 n+1 个整数的数组 nums，所有数字都在 [1, n] 范围内，可知至少存在一个重复整数。假设只有一个重复整数，要求不修改原数组且仅用 O(1) 额外空间找出这个重复数。',
+    ex: '输入：nums = [1, 3, 4, 2, 2]\n输出：2'
+  },
+  5: {
+    slug: 'longest-palindromic-substring',
+    detail: '给你一个字符串 s，找到 s 中最长的回文子串（正读反读完全相同的连续子串）并返回。',
+    ex: '输入：s = "babad"\n输出："bab"  （"aba" 同样是合法答案）'
+  },
+  3: {
+    slug: 'longest-substring-without-repeating-characters',
+    detail: '给定一个字符串 s（可能包含字母、数字、符号和空格），请你找出其中「不含有重复字符」的最长连续子串的长度。',
+    ex: '输入：s = "abcabcbb"\n输出：3  （无重复最长子串为 "abc"，长度为 3）'
+  },
+  438: {
+    slug: 'find-all-anagrams-in-a-string',
+    detail: '给定两个小写字母字符串 s 和 p，找到 s 中所有是 p 的「字母异位词」的子串，返回这些子串的起始索引列表。',
+    ex: '输入：s = "cbaebabacd", p = "abc"\n输出：[0, 6]  （下标 0 的 "cba" 和下标 6 的 "bac" 都是 "abc" 的异位词）'
+  },
+  76: {
+    slug: 'minimum-window-substring',
+    detail: '给你一个字符串 s 和一个字符串 t。返回 s 中涵盖 t 所有字符（包括 t 中重复字符的个数）的最小连续子串；如果不存在这样的子串，返回空字符串 ""。',
+    ex: '输入：s = "ADOBECODEBANC", t = "ABC"\n输出："BANC"  （包含 A、B、C 的最短子串）'
+  },
+  239: {
+    slug: 'sliding-window-maximum',
+    detail: '给你一个整数数组 nums，有一个大小为 k 的滑动窗口从数组最左侧每次向右移动 1 位，返回每个滑动窗口中的最大值组成的数组。',
+    ex: '输入：nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3\n输出：[3, 3, 5, 5, 6, 7]'
+  },
+  56: {
+    slug: 'merge-intervals',
+    detail: '以数组 intervals 表示若干个区间的集合，其中单个区间为 intervals[i] = [start_i, end_i]。请合并所有重叠的区间（端点相接如 [1,4] 和 [4,5] 也算重叠），返回不重叠区间数组。',
+    ex: '输入：intervals = [[1,3],[2,6],[8,10],[15,18]]\n输出：[[1,6],[8,10],[15,18]]'
+  },
+  189: {
+    slug: 'rotate-array',
+    detail: '给定一个整数数组 nums，将数组中的元素向右循环轮转 k 个位置（k 为非负数，可能大于数组长度），要求原地 O(1) 额外空间完成。',
+    ex: '输入：nums = [1, 2, 3, 4, 5, 6, 7], k = 3\n输出：[5, 6, 7, 1, 2, 3, 4]'
+  },
+  238: {
+    slug: 'product-of-array-except-self',
+    detail: '给你一个整数数组 nums，返回数组 answer，其中 answer[i] 等于 nums 中除 nums[i] 之外其余所有元素的乘积。要求时间复杂度 O(n) 且「不能使用除法」。',
+    ex: '输入：nums = [1, 2, 3, 4]\n输出：[24, 12, 8, 6]'
+  },
+  41: {
+    slug: 'first-missing-positive',
+    detail: '给你一个未排序的整数数组 nums（可能包含负数、0 和重复数），请你找出其中没有出现的最小正整数（>= 1）。要求时间复杂度 O(n) 且额外空间复杂度 O(1)。',
+    ex: '输入：nums = [3, 4, -1, 1]\n输出：2  （1 在数组中，最小缺失正整数是 2）'
+  },
+  73: {
+    slug: 'set-matrix-zeroes',
+    detail: '给定一个 m×n 的整数矩阵，如果一个元素为 0，则将其所在整行和整列的所有元素都设为 0。请使用原地算法（O(1) 额外空间）。',
+    ex: '输入：[[1,1,1],[1,0,1],[1,1,1]]\n输出：[[1,0,1],[0,0,0],[1,0,1]]'
+  },
+  54: {
+    slug: 'spiral-matrix',
+    detail: '给你一个 m 行 n 列的矩阵 matrix，请按照顺时针螺旋顺序（右→下→左→上循环向内），返回矩阵中的所有元素。',
+    ex: '输入：[[1,2,3],[4,5,6],[7,8,9]]\n输出：[1, 2, 3, 6, 9, 8, 7, 4, 5]'
+  },
+  48: {
+    slug: 'rotate-image',
+    detail: '给定一个 n×n 的二维矩阵表示一幅图像，请你将图像原地顺时针旋转 90 度（不能额外开一个新二维矩阵来复制）。',
+    ex: '输入：[[1,2,3],[4,5,6],[7,8,9]]\n输出：[[7,4,1],[8,5,2],[9,6,3]]'
+  },
+  240: {
+    slug: 'search-a-2d-matrix-ii',
+    detail: '编写高效算法搜索 m×n 矩阵 matrix 中的目标值 target。该矩阵每行从左到右升序，每列从上到下升序（注意：下一行首元素不一定大于上一行尾元素）。',
+    ex: '输入：matrix = [[1,4,7],[2,5,8],[3,6,9]], target = 5\n输出：true'
+  },
+  118: {
+    slug: 'pascals-triangle',
+    detail: '给定一个非负整数 numRows，生成杨辉三角的前 numRows 行。在杨辉三角中，每个数是它左上方和右上方的数之和。',
+    ex: '输入：numRows = 4\n输出：[[1],[1,1],[1,2,1],[1,3,3,1]]'
+  },
+  206: {
+    slug: 'reverse-linked-list',
+    detail: '给你单链表的头节点 head，请你反转整个链表，并返回反转后的新头节点。',
+    ex: '输入：head = 1 → 2 → 3 → 4 → 5\n输出：5 → 4 → 3 → 2 → 1'
+  },
+  21: {
+    slug: 'merge-two-sorted-lists',
+    detail: '将两个升序链表合并为一个新的升序链表并返回。新链表是通过拼接给定的两个链表的所有节点组成的。',
+    ex: '输入：l1 = 1 → 2 → 4,  l2 = 1 → 3 → 4\n输出：1 → 1 → 2 → 3 → 4 → 4'
+  },
+  2: {
+    slug: 'add-two-numbers',
+    detail: '给你两个非空链表，分别表示两个非负整数，它们的每位数字都是按照「逆序」方式存储的（个位在表头）。请将两数相加，并以相同逆序形式返回一个表示和的链表。',
+    ex: '输入：l1 = [2,4,3] (342),  l2 = [5,6,4] (465)\n输出：[7,0,8]  （342 + 465 = 807）'
+  },
+  19: {
+    slug: 'remove-nth-node-from-end-of-list',
+    detail: '给你一个链表，删除链表的倒数第 n 个结点，并且返回链表的头结点（可能删除的正好是头节点）。要求一趟扫描实现。',
+    ex: '输入：head = 1 → 2 → 3 → 4 → 5,  n = 2\n输出：1 → 2 → 3 → 5'
+  },
+  24: {
+    slug: 'swap-nodes-in-pairs',
+    detail: '给你一个链表，两两交换其中相邻的节点，并返回交换后链表的头节点。必须修改节点指针本身，不能只修改节点内部的值。',
+    ex: '输入：head = 1 → 2 → 3 → 4\n输出：2 → 1 → 4 → 3'
+  },
+  25: {
+    slug: 'reverse-nodes-in-k-group',
+    detail: '给你链表的头节点 head，每 k 个节点一组进行翻转，返回修改后的链表。如果最后剩余节点总数不是 k 的整数倍，则剩余节点保持原有顺序不翻转。',
+    ex: '输入：head = 1 → 2 → 3 → 4 → 5,  k = 2\n输出：2 → 1 → 4 → 3 → 5'
+  },
+  148: {
+    slug: 'sort-list',
+    detail: '给你链表的头结点 head，请将其按升序排列并返回排序后的链表，要求时间复杂度 O(n log n)。',
+    ex: '输入：head = 4 → 2 → 1 → 3\n输出：1 → 2 → 3 → 4'
+  },
+  23: {
+    slug: 'merge-k-sorted-lists',
+    detail: '给你一个链表数组 lists，每个链表都已经按升序排列。请你将所有 k 条链表合并到一个升序链表中，返回合并后的链表。',
+    ex: '输入：lists = [1→4→5, 1→3→4, 2→6]\n输出：1 → 1 → 2 → 3 → 4 → 4 → 5 → 6'
+  },
+  160: {
+    slug: 'intersection-of-two-linked-lists',
+    detail: '给你两个单链表的头节点 headA 和 headB，请找出并返回两个单链表相交的起始节点（指引用地址相同，而非仅 val 相同）。如果不存在交点，返回 null。要求 O(1) 空间。',
+    ex: '输入：A = 4→1→[8→4→5],  B = 5→6→1→[8→4→5]\n输出：节点 8'
+  },
+  141: {
+    slug: 'linked-list-cycle',
+    detail: '给你一个链表的头节点 head，判断链表中是否存在环（某个节点的 next 指向了之前的某个节点），返回 true 或 false。要求 O(1) 空间。',
+    ex: '输入：head = 3 → 2 → 0 → -4（-4 的 next 指向 2）\n输出：true'
+  },
+  142: {
+    slug: 'linked-list-cycle-ii',
+    detail: '给定一个链表的头节点 head，返回链表开始入环的第一个节点；如果链表无环，则返回 null。要求 O(1) 空间且不允许修改链表。',
+    ex: '输入：head = 3 → 2 → 0 → -4（-4 的 next 指向 2）\n输出：节点 2'
+  },
+  234: {
+    slug: 'palindrome-linked-list',
+    detail: '给你一个单链表的头节点 head，请你判断该链表是否为回文链表（正着读与倒着读值序列相同）。要求 O(n) 时间和 O(1) 空间。',
+    ex: '输入：head = 1 → 2 → 2 → 1\n输出：true'
+  },
+  94: {
+    slug: 'binary-tree-inorder-traversal',
+    detail: '给定一个二叉树的根节点 root，返回它的中序遍历（左子树 → 根节点 → 右子树）节点值列表。',
+    ex: '输入：root = [1, null, 2, 3]\n输出：[1, 3, 2]'
+  },
+  104: {
+    slug: 'maximum-depth-of-binary-tree',
+    detail: '给定一个二叉树 root，返回其最大深度（即从根节点到最远叶子节点的最长路径上的节点总数）。',
+    ex: '输入：root = [3, 9, 20, null, null, 15, 7]\n输出：3'
+  },
+  226: {
+    slug: 'invert-binary-tree',
+    detail: '给你一棵二叉树的根节点 root，翻转这棵二叉树（所有节点的左右子树互换），并返回其根节点。',
+    ex: '输入：root = [4, 2, 7, 1, 3, 6, 9]\n输出：[4, 7, 2, 9, 6, 3, 1]'
+  },
+  101: {
+    slug: 'symmetric-tree',
+    detail: '给你一个二叉树的根节点 root，检查它是否轴对称（左子树和右子树互为镜像）。',
+    ex: '输入：root = [1, 2, 2, 3, 4, 4, 3]\n输出：true'
+  },
+  543: {
+    slug: 'diameter-of-binary-tree',
+    detail: '给你一棵二叉树的根节点，返回该树的「直径」长度。直径是指树中任意两个节点之间最长路径的「边数」（这条路径可以不经过根节点）。',
+    ex: '输入：root = [1, 2, 3, 4, 5]\n输出：3  （路径 4→2→1→3 或 5→2→1→3，共 3 条边）'
+  },
+  124: {
+    slug: 'binary-tree-maximum-path-sum',
+    detail: '二叉树中的路径指任意节点出发沿着父子边走的不重复节点序列（至少含 1 个节点，可不经根节点，节点值可为负）。返回最大路径和。',
+    ex: '输入：root = [-10, 9, 20, null, null, 15, 7]\n输出：42  （最优路径 15 → 20 → 7，和为 42）'
+  },
+  236: {
+    slug: 'lowest-common-ancestor-of-a-binary-tree',
+    detail: '给定一棵二叉树和其中两个指定节点 p 和 q，找到它们深度最深的最近公共祖先 (LCA)。注意：一个节点也可以是它自己的祖先。',
+    ex: '输入：root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1\n输出：节点 3'
+  },
+  114: {
+    slug: 'flatten-binary-tree-to-linked-list',
+    detail: '给你二叉树的根结点 root，请原地将其展开为一个单链表：展开后的单链表与二叉树「前序遍历」顺序相同，用 right 指针指向下一个节点，所有 left 指针置为 null。',
+    ex: '输入：root = [1, 2, 5, 3, 4, null, 6]\n输出：1 → 2 → 3 → 4 → 5 → 6（全挂在 right 上）'
+  },
+  105: {
+    slug: 'construct-binary-tree-from-preorder-and-inorder-traversal',
+    detail: '给定两个整数数组 preorder 和 inorder（均无重复元素），分别是同一棵二叉树的前序遍历和中序遍历，请构造这棵二叉树并返回根节点。',
+    ex: '输入：preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]\n输出：层序为 [3, 9, 20, null, null, 15, 7] 的二叉树'
+  },
+  108: {
+    slug: 'convert-sorted-array-to-binary-search-tree',
+    detail: '给你一个严格递增的整数数组 nums，请你将其转换为一棵「高度平衡」的二叉搜索树（任意节点左右子树高度差不超过 1）。',
+    ex: '输入：nums = [-10, -3, 0, 5, 9]\n输出：根为 0、左子树 [-10,-3]、右子树 [5,9] 的平衡 BST'
+  },
+  98: {
+    slug: 'validate-binary-search-tree',
+    detail: '给你一个二叉树的根节点 root，判断其是否是一个有效的二叉搜索树（左子树所有节点值严格小于根，右子树所有节点值严格大于根，且左右子树也都是 BST）。',
+    ex: '输入：root = [2, 1, 3]\n输出：true  （若 [5,1,4,null,null,3,6] 则为 false）'
+  },
+  102: {
+    slug: 'binary-tree-level-order-traversal',
+    detail: '给你二叉树的根节点 root，返回其节点值的层序遍历结果（逐层从左到右访问所有节点，每层一个 List）。',
+    ex: '输入：root = [3, 9, 20, null, null, 15, 7]\n输出：[[3], [9, 20], [15, 7]]'
+  },
+  199: {
+    slug: 'binary-tree-right-side-view',
+    detail: '给定一棵二叉树的根节点 root，想象自己站在它的右侧，按照从顶部到底部的顺序，返回从右侧所能看到的节点值列表（即每一层最右边的节点）。',
+    ex: '输入：root = [1, 2, 3, null, 5, null, 4]\n输出：[1, 3, 4]'
+  },
+  230: {
+    slug: 'kth-smallest-element-in-a-bst',
+    detail: '给定一个二叉搜索树的根节点 root 和一个整数 k（从 1 开始计数），请找出其中第 k 小的元素值。',
+    ex: '输入：root = [3, 1, 4, null, 2], k = 1\n输出：1'
+  },
+  200: {
+    slug: 'number-of-islands',
+    detail: '给你一个由 \'1\'（陆地）和 \'0\'（水）组成的二维网格，请你计算网格中岛屿的数量。岛屿总是被水包围，并且每座岛屿只能由水平方向和竖直方向上相邻的陆地连接形成。',
+    ex: '输入：4×5 网格，左上角连成一片 \'1\'\n输出：1'
+  },
+  994: {
+    slug: 'rotting-oranges',
+    detail: '在 m×n 网格中：0 代表空，1 代表新鲜橘子，2 代表腐烂橘子。每分钟，腐烂橘子上下左右相邻的新鲜橘子都会腐烂。返回直到没有新鲜橘子所需的最小分钟数；如果不可能返回 -1。',
+    ex: '输入：[[2,1,1],[1,1,0],[0,1,1]]\n输出：4'
+  },
+  207: {
+    slug: 'course-schedule',
+    detail: '你这个学期必须选修 numCourses 门课程（编号 0 到 n-1）。先修关系 prerequisites[i] = [a, b] 表示想学课程 a 必须先学课程 b。判断是否可能完成所有课程的学习（即依赖图无环）。',
+    ex: '输入：numCourses = 2, prerequisites = [[1, 0]]\n输出：true  （先学 0 再学 1；若 [[1,0],[0,1]] 互为先修则 false）'
+  },
+  46: {
+    slug: 'permutations',
+    detail: '给定一个不含重复数字的数组 nums，返回其所有可能的全排列，按任意顺序返回。',
+    ex: '输入：nums = [1, 2, 3]\n输出：[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]'
+  },
+  78: {
+    slug: 'subsets',
+    detail: '给你一个整数数组 nums（元素互不相同），返回该数组所有可能的子集（幂集，包含空集），解集不能包含重复的子集。',
+    ex: '输入：nums = [1, 2, 3]\n输出：[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]'
+  },
+  17: {
+    slug: 'letter-combinations-of-a-phone-number',
+    detail: '给定一个仅包含数字 2-9 的字符串 digits，返回所有它能表示的九宫格手机按键字母组合（2→abc, 3→def ... 9→wxyz）。若输入空串返回空列表。',
+    ex: '输入：digits = "23"\n输出：["ad","ae","af","bd","be","bf","cd","ce","cf"]'
+  },
+  39: {
+    slug: 'combination-sum',
+    detail: '给你一个无重复正整数数组 candidates 和一个目标整数 target，找出 candidates 中可以使数字和为 target 的所有不同组合。candidates 中的同一个数字可以「无限制重复被选取」。',
+    ex: '输入：candidates = [2, 3, 6, 7], target = 7\n输出：[[2, 2, 3], [7]]'
+  },
+  22: {
+    slug: 'generate-parentheses',
+    detail: '数字 n 代表生成括号的对数，请你设计一个函数，用于能够生成所有可能的并且「有效闭合」的括号组合。',
+    ex: '输入：n = 3\n输出：["((()))","(()())","(())()","()(())","()()()"]'
+  },
+  79: {
+    slug: 'word-search',
+    detail: '给定一个 m×n 二维字符网格 board 和一个字符串单词 word。如果 word 存在于网格中（按上下左右相邻格子连成，同一单元格不能重复使用），返回 true，否则返回 false。',
+    ex: '输入：board = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], word = "ABCCED"\n输出：true'
+  },
+  131: {
+    slug: 'palindrome-partitioning',
+    detail: '给你一个字符串 s，请你将 s 分割成一些子串，使每个子串都是回文串。返回 s 所有可能的分割方案。',
+    ex: '输入：s = "aab"\n输出：[["a","a","b"], ["aa","b"]]'
+  },
+  51: {
+    slug: 'n-queens',
+    detail: '将 n 个皇后放置在 n×n 的棋盘上，使得皇后彼此之间不能相互攻击（任意两个皇后不能同行、同列、同斜线）。返回所有不同解决方案的棋盘字符串表示（Q 表皇后，. 表空位）。',
+    ex: '输入：n = 4\n输出：[[".Q..","...Q","Q...","..Q."], ["..Q.","Q...","...Q",".Q.."]]'
+  },
+  35: {
+    slug: 'search-insert-position',
+    detail: '给定一个排序数组（无重复元素）和一个目标值 target，在数组中找到目标值并返回其索引；如果目标值不存在于数组中，返回它将会被按顺序插入的位置。要求时间复杂度 O(log n)。',
+    ex: '输入：nums = [1, 3, 5, 6], target = 5  →  输出：2\n输入：nums = [1, 3, 5, 6], target = 2  →  输出：1'
+  },
+  74: {
+    slug: 'search-a-2d-matrix',
+    detail: '给你一个 m×n 整数矩阵，每行从左到右非严格递增，且「每行的第一个整数大于前一行的最后一个整数」（拉直整体有序）。判断 target 是否在矩阵中，要求 O(log(mn))。',
+    ex: '输入：matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3\n输出：true'
+  },
+  34: {
+    slug: 'find-first-and-last-position-of-element-in-sorted-array',
+    detail: '给你一个按非递减顺序排列的整数数组 nums（可能含重复值）和一个目标值 target。请你找出 target 在数组中的开始位置和结束位置，不存在则返回 [-1, -1]。要求 O(log n)。',
+    ex: '输入：nums = [5, 7, 7, 8, 8, 10], target = 8\n输出：[3, 4]'
+  },
+  33: {
+    slug: 'search-in-rotated-sorted-array',
+    detail: '升序无重复数组 nums 在某个未知下标 k 处进行了旋转（如 [0,1,2,4,5,6,7] 变为 [4,5,6,7,0,1,2]）。给定目标值 target，若存在返回其下标，否则返回 -1。要求 O(log n)。',
+    ex: '输入：nums = [4, 5, 6, 7, 0, 1, 2], target = 0\n输出：4'
+  },
+  153: {
+    slug: 'find-minimum-in-rotated-sorted-array',
+    detail: '长度为 n 的互不相同升序数组经过 1 到 n 次旋转后得到 nums，请找出并返回数组中的最小元素。要求时间复杂度 O(log n)。',
+    ex: '输入：nums = [3, 4, 5, 1, 2]\n输出：1'
+  },
+  4: {
+    slug: 'median-of-two-sorted-arrays',
+    detail: '给定两个大小分别为 m 和 n 的正序（从小到大）数组 nums1 和 nums2，请你找出并返回这两个正序数组合并后的中位数。要求时间复杂度 O(log(m+n))。',
+    ex: '输入：nums1 = [1, 3], nums2 = [2]  →  输出：2.0\n输入：nums1 = [1, 2], nums2 = [3, 4]  →  输出：2.5'
+  },
+  20: {
+    slug: 'valid-parentheses',
+    detail: '给定一个只包括 \'(\'、\')\'、\'{\'、\'}\'、\'[\'、\']\' 的字符串 s，判断字符串是否有效（左括号必须用相同类型的右括号以正确顺序闭合）。',
+    ex: '输入：s = "()[]{}"  →  输出：true\n输入：s = "(]"  →  输出：false'
+  },
+  155: {
+    slug: 'min-stack',
+    detail: '设计一个支持 push、pop、top 操作，并能在常数时间 O(1) 内检索到当前栈中最小元素的栈（getMin）。',
+    ex: '操作：push(-2), push(0), push(-3), getMin()→-3, pop(), top()→0, getMin()→-2'
+  },
+  394: {
+    slug: 'decode-string',
+    detail: '给定一个经过编码的字符串，编码规则为 k[encoded_string]，表示其中方括号内部的 encoded_string 正好重复 k 次（支持多层嵌套），返回解码后的字符串。',
+    ex: '输入：s = "3[a2[c]]"\n输出："accaccacc"'
+  },
+  739: {
+    slug: 'daily-temperatures',
+    detail: '给定一个整数数组 temperatures 表示每天的温度，返回一个数组 answer，其中 answer[i] 是指对于第 i 天，下一个更高温度出现在几天后；如果气温在这之后都不会升高，则填 0。',
+    ex: '输入：temperatures = [73, 74, 75, 71, 69, 72, 76, 73]\n输出：[1, 1, 4, 2, 1, 1, 0, 0]'
+  },
+  84: {
+    slug: 'largest-rectangle-in-histogram',
+    detail: '给定 n 个非负整数表示柱状图中各个柱子的高度，每个柱子彼此相邻且宽度为 1。求在该柱状图中，能够勾勒出来的最大矩形的面积。',
+    ex: '输入：heights = [2, 1, 5, 6, 2, 3]\n输出：10  （下标 2、3 的柱子 5 和 6 组成 2×5 = 10）'
+  },
+  32: {
+    slug: 'longest-valid-parentheses',
+    detail: '给你一个只包含 \'(\' 和 \')\' 的字符串，找出最长有效（格式正确且连续）括号子串的长度。',
+    ex: '输入：s = ")()())"\n输出：4  （最长有效括号子串是 "()()"）'
+  },
+  215: {
+    slug: 'kth-largest-element-in-an-array',
+    detail: '给定整数数组 nums 和整数 k，请返回数组中第 k 个最大的元素（排序后的第 k 个最大元素，不是第 k 个不同的元素）。',
+    ex: '输入：nums = [3, 2, 1, 5, 6, 4], k = 2\n输出：5'
+  },
+  347: {
+    slug: 'top-k-frequent-elements',
+    detail: '给你一个整数数组 nums 和一个整数 k，请你返回其中出现频率前 k 高的元素，可以按任意顺序返回答案。要求时间复杂度优于 O(n log n)。',
+    ex: '输入：nums = [1, 1, 1, 2, 2, 3], k = 2\n输出：[1, 2]'
+  },
+  295: {
+    slug: 'find-median-from-data-stream',
+    detail: '设计一个数据结构支持从数据流中动态添加整数 addNum(int num) 并随时返回当前所有元素的中位数 findMedian()（偶数个数返回中间两数平均值）。',
+    ex: '操作：addNum(1), addNum(2), findMedian()→1.5, addNum(3), findMedian()→2.0'
+  },
+  146: {
+    slug: 'lru-cache',
+    detail: '设计并实现满足 LRU（最近最少使用）缓存约束的数据结构 LRUCache(capacity)：get(key) 不存在返回 -1，put(key, val) 超过容量时逐出最久未使用的关键字。要求 get 和 put 均达到 O(1) 平均时间复杂度。',
+    ex: '容量=2：put(1,1), put(2,2), get(1)→1, put(3,3)淘汰key=2, get(2)→-1'
+  },
+  208: {
+    slug: 'implement-trie-prefix-tree',
+    detail: '实现前缀树 Trie，支持：insert(word) 插入单词、search(word) 判断完整单词是否存在、startsWith(prefix) 判断是否有已插入单词以 prefix 为前缀（仅含小写字母）。',
+    ex: 'insert("apple"), search("apple")→true, search("app")→false, startsWith("app")→true'
+  },
+  121: {
+    slug: 'best-time-to-buy-and-sell-stock',
+    detail: '给定数组 prices 表示股票第 i 天的价格。你只能选择某一天买入这只股票，并选择在未来的某一天卖出，返回你能获取的最大利润；如果不能获取利润返回 0。',
+    ex: '输入：prices = [7, 1, 5, 3, 6, 4]\n输出：5  （第 2 天价格 1 买入，第 5 天价格 6 卖出，利润 6-1 = 5）'
+  },
+  55: {
+    slug: 'jump-game',
+    detail: '给你一个非负整数数组 nums，你最初位于数组的第一个下标 0。数组中的每个元素代表你在该位置可以跳跃的最大长度。判断你是否能够到达最后一个下标。',
+    ex: '输入：nums = [2, 3, 1, 1, 4]  →  输出：true\n输入：nums = [3, 2, 1, 0, 4]  →  输出：false'
+  },
+  45: {
+    slug: 'jump-game-ii',
+    detail: '给定长度为 n 的非负整数数组 nums，初始位于下标 0，每个元素 nums[i] 表示从 i 向前跳转的最大长度。题目保证总能到达末尾，求到达 nums[n-1] 的最少跳跃次数。',
+    ex: '输入：nums = [2, 3, 1, 1, 4]\n输出：2  （下标 0→1 跳 1 步，再 1→4 跳 3 步）'
+  },
+  763: {
+    slug: 'partition-labels',
+    detail: '给你一个小写字母字符串 s，我们要把这个字符串划分为尽可能多的片段，同一字母最多出现在一个片段中。返回一个表示每个字符串片段长度的列表。',
+    ex: '输入：s = "ababcbacadefegdehijhklij"\n输出：[9, 7, 8]  （划分为 "ababcbaca" / "defegde" / "hijhklij"）'
+  },
+  136: {
+    slug: 'single-number',
+    detail: '给你一个非空整数数组 nums，除了某个元素只出现一次以外，其余每个元素均出现两次。找出那个只出现了一次的元素，要求 O(n) 时间和 O(1) 空间。',
+    ex: '输入：nums = [4, 1, 2, 1, 2]\n输出：4'
+  },
+  169: {
+    slug: 'majority-element',
+    detail: '给定一个大小为 n 的数组 nums，返回其中的多数元素（在数组中出现次数严格大于 ⌊n/2⌋ 的元素，假设多数元素总是存在）。要求 O(n) 时间和 O(1) 空间。',
+    ex: '输入：nums = [2, 2, 1, 1, 1, 2, 2]\n输出：2'
+  },
+  31: {
+    slug: 'next-permutation',
+    detail: '整数数组的「下一个排列」是指其整数的下一个字典序更大的排列。如果不存在下一个更大的排列（已是最大降序），则原地重排为最小升序排列。要求原地 O(1) 空间修改。',
+    ex: '输入：[1, 2, 3] → [1, 3, 2]；输入：[3, 2, 1] → [1, 2, 3]'
+  },
+  70: {
+    slug: 'climbing-stairs',
+    detail: '假设你正在爬楼梯，需要 n 阶才能到达楼顶。每次你可以爬 1 或 2 个台阶，问有多少种不同的方法可以爬到楼顶？',
+    ex: '输入：n = 3\n输出：3  （1+1+1、1+2、2+1）'
+  },
+  198: {
+    slug: 'house-robber',
+    detail: '给定代表每个房屋存放金额的非负整数数组 nums，如果两间相邻的房屋在同一晚上被偷就会触发报警。计算不触动警报的前提下，一夜之内能够偷窃到的最高金额。',
+    ex: '输入：nums = [2, 7, 9, 3, 1]\n输出：12  （偷 2 + 9 + 1 = 12）'
+  },
+  53: {
+    slug: 'maximum-subarray',
+    detail: '给你一个整数数组 nums（可能全为负数），请你找出一个具有最大和的「连续非空子数组」，返回其最大和。',
+    ex: '输入：nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\n输出：6  （连续子数组 [4, -1, 2, 1] 的和最大，为 6）'
+  },
+  152: {
+    slug: 'maximum-product-subarray',
+    detail: '给你一个整数数组 nums（可包含正数、负数和 0），请你找出数组中乘积最大的非空连续子数组，并返回该子数组所对应的最大乘积。',
+    ex: '输入：nums = [2, 3, -2, 4]\n输出：6  （子数组 [2, 3] 有最大乘积 6）'
+  },
+  300: {
+    slug: 'longest-increasing-subsequence',
+    detail: '给你一个整数数组 nums，找到其中最长「严格递增子序列」的长度。子序列可由原数组删除部分元素得到，不要求连续，但必须保持原有先后顺序。',
+    ex: '输入：nums = [10, 9, 2, 5, 3, 7, 101, 18]\n输出：4  （如 [2, 3, 7, 101]）'
+  },
+  279: {
+    slug: 'perfect-squares',
+    detail: '给你一个正整数 n，返回和为 n 的完全平方数（如 1, 4, 9, 16...，可重复使用）的最少数量。',
+    ex: '输入：n = 12\n输出：3  （12 = 4 + 4 + 4）'
+  },
+  322: {
+    slug: 'coin-change',
+    detail: '给你一个整数数组 coins 表示不同面额的硬币（每种硬币数量无限）和一个整数 amount 表示总金额。计算并返回可以凑成总金额所需的「最少硬币个数」；凑不出返回 -1。',
+    ex: '输入：coins = [1, 2, 5], amount = 11\n输出：3  （11 = 5 + 5 + 1）'
+  },
+  139: {
+    slug: 'word-break',
+    detail: '给你一个字符串 s 和一个字符串列表 wordDict 作为字典。如果可以利用字典中出现的一个或多个单词（字典中的单词可重复使用）拼接出 s，则返回 true。',
+    ex: '输入：s = "leetcode", wordDict = ["leet", "code"]\n输出：true'
+  },
+  416: {
+    slug: 'partition-equal-subset-sum',
+    detail: '给你一个只包含正整数的非空数组 nums，请你判断是否可以将这个数组分割成两个子集，使得两个子集的元素和相等。',
+    ex: '输入：nums = [1, 5, 11, 5]\n输出：true  （可分割为 [1, 5, 5] 和 [11]）'
+  },
+  62: {
+    slug: 'unique-paths',
+    detail: '一个机器人位于 m×n 网格的左上角，每次只能向下或者向右移动一步。问机器人试图到达网格右下角，总共有多少条不同的路径？',
+    ex: '输入：m = 3, n = 7\n输出：28'
+  },
+  64: {
+    slug: 'minimum-path-sum',
+    detail: '给定一个包含非负整数的 m×n 网格 grid，请找出一条从左上角到右下角的路径（每次只能向下或向右移动一步），使得路径上的数字总和为最小。',
+    ex: '输入：grid = [[1,3,1],[1,5,1],[4,2,1]]\n输出：7  （路径 1→3→1→1→1 的总和最小）'
+  },
+  1143: {
+    slug: 'longest-common-subsequence',
+    detail: '给定两个字符串 text1 和 text2，返回这两个字符串的「最长公共子序列」的长度（子序列不要求连续，但相对顺序不变）；如果不存在返回 0。',
+    ex: '输入：text1 = "abcde", text2 = "ace"\n输出：3  （最长公共子序列是 "ace"）'
+  },
+  72: {
+    slug: 'edit-distance',
+    detail: '给你两个单词 word1 和 word2，你可以对一个单词进行插入一个字符、删除一个字符、替换一个字符三种操作。请计算将 word1 转换成 word2 所使用的最少操作数。',
+    ex: '输入：word1 = "horse", word2 = "ros"\n输出：3  （horse → rorse → rose → ros）'
+  }
+};
+
 // ==================== 状态管理 & 工具函数 ====================
 const STORAGE_KEY = 'hot100_xiexiu_v1';
 const TPL_MAP = Object.fromEntries(TEMPLATES.map(t => [t.id, t]));
@@ -3456,6 +3979,30 @@ function updateHeaderStats() {
   document.getElementById('statGreen').textContent = green;
   document.getElementById('statYellow').textContent = yellow;
   document.getElementById('statRed').textContent = red;
+}
+
+function getDoc(p) {
+  return PROBLEM_DOCS[p.id] || { slug: "", detail: p.brief, ex: "" };
+}
+
+function lcLink(p) {
+  const doc = getDoc(p);
+  if (!doc.slug) return "";
+  return `<a href="https://leetcode.cn/problems/${doc.slug}/" target="_blank" rel="noopener noreferrer" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--primary)] hover:opacity-80 no-underline">力扣原题 ↗</a>`;
+}
+
+function renderDocBox(p) {
+  const doc = getDoc(p);
+  return `
+    <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-[var(--primary)]">📋 题目描述与示例</span>
+        ${lcLink(p)}
+      </div>
+      <p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)] m-0">${escHtml(doc.detail)}</p>
+      ${doc.ex ? `<pre class="code-box text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] whitespace-pre-wrap text-[var(--muted-foreground)] m-0">${escHtml(doc.ex)}</pre>` : ""}
+    </div>
+  `;
 }
 
 function top20Badge(id) {
@@ -3700,9 +4247,12 @@ function renderReflex() {
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <h2 class="text-lg sm:text-xl font-bold">${escHtml(p.title)}</h2>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${escHtml(p.brief)}</p>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-lg sm:text-xl font-bold">${escHtml(p.title)}</h2>
+            ${lcLink(p)}
+          </div>
+          ${renderDocBox(p)}
         </div>
 
         <div class="space-y-2">
@@ -3987,7 +4537,6 @@ function renderCloze() {
               ${tierBadge(p.tier)}
               <button data-jumptpl="${p.tpl}" class="jump-tpl text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">🧬 ${escHtml(tpl.short)} ↗</button>
             </div>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${escHtml(p.brief)}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button data-mark="red" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'red' ? 'st-red font-bold' : 'st-none'}">🔴</button>
@@ -3995,6 +4544,9 @@ function renderCloze() {
             <button data-mark="green" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'green' ? 'st-green font-bold' : 'st-none'}">🟢</button>
           </div>
         </div>
+
+        <!-- 完整题目描述 & 示例（直接看题再手撕） -->
+        ${renderDocBox(p)}
 
         <!-- Collapsible Hint / Mantra -->
         <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
@@ -4051,6 +4603,7 @@ function renderTemplates() {
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">涵盖 ${groupProbs.length} 道 HOT 100</span>
           </div>
           <div class="text-xs text-[var(--muted-foreground)]"><b class="text-[var(--foreground)]">何时触发：</b>${escHtml(active.when)}</div>
+          <div class="text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><b class="text-[var(--primary)]">📌 典型题面示例：</b>${escHtml(TPL_DEMOS[active.id] || "")}</div>
           <div class="text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]"><b class="text-[var(--success)]">🧙‍♂️ 模板总口诀：</b>${escHtml(active.mantra)}</div>
         </div>
 
@@ -4070,23 +4623,30 @@ function renderTemplates() {
         <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
           <div class="text-xs font-semibold">🧬 挂在这个模板下的 ${groupProbs.length} 道题（只记和骨架的变异点！）</div>
           <div class="space-y-2">
-            ${groupProbs.map(p => `
-              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="space-y-1 min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
+            ${groupProbs.map(p => {
+              const doc = getDoc(p);
+              return `
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap min-w-0">
                     <span class="font-mono text-xs font-bold">#${p.id}</span>
                     <span class="text-sm font-semibold">${escHtml(p.title)}</span>
+                    ${top20Badge(p.id)}
                     ${tierBadge(p.tier)}
                     ${statusBadge(state.mastery[p.id])}
+                    ${lcLink(p)}
                   </div>
-                  <div class="text-xs text-[var(--muted-foreground)]"><b class="text-[var(--warning)]">变异：</b>${escHtml(p.diff)}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-go-reflex="${p.id}" class="go-reflex text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">速闪</button>
+                    <button data-go-cloze="${p.id}" class="go-cloze text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">挖空手撕</button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button data-go-reflex="${p.id}" class="go-reflex text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer">速闪</button>
-                  <button data-go-cloze="${p.id}" class="go-cloze text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">挖空手撕</button>
-                </div>
+                <p class="text-xs text-[var(--foreground)] leading-relaxed m-0">${escHtml(doc.detail)}</p>
+                ${doc.ex ? `<pre class="code-box text-xs p-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)] whitespace-pre-wrap text-[var(--muted-foreground)] m-0">${escHtml(doc.ex)}</pre>` : ""}
+                <div class="text-xs text-[var(--muted-foreground)]"><b class="text-[var(--warning)]">🧬 相对模板变异：</b>${escHtml(p.diff)}</div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
       </section>
@@ -4250,8 +4810,10 @@ function renderList() {
                   ${top20Badge(p.id)}
                   ${tierBadge(p.tier)}
                   <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escHtml(TPL_MAP[p.tpl].short)}</span>
+                  ${lcLink(p)}
                 </div>
-                <div class="text-xs text-[var(--muted-foreground)] line-clamp-2">🧙‍♂️ ${escHtml(p.mantra)}</div>
+                <div class="text-xs text-[var(--foreground)] leading-relaxed">📋 ${escHtml(getDoc(p).detail)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">🧙‍♂️ ${escHtml(p.mantra)}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
                 <button data-cycle="${p.id}" class="cycle-st cursor-pointer" title="点击切换掌握状态">${statusBadge(st)}</button>
