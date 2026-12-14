@@ -1,0 +1,93 @@
+// node test/check-hot100.cjs [--java]  (JDK 11+)
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const vm = require('node:vm');
+
+const source = ['bank.js', 'drills.js'].map(file =>
+  fs.readFileSync(path.join(__dirname, '..', 'source', 'hot100', file), 'utf8')).join('\n');
+const { PROBLEMS, TEMPLATES, TOP20_IDS, PROBLEM_DOCS, ACM_SPECS, DRILLS, buildAcmProgram } =
+  vm.runInNewContext(source + '\n({PROBLEMS, TEMPLATES, TOP20_IDS, PROBLEM_DOCS, ACM_SPECS, DRILLS, buildAcmProgram})');
+
+assert.equal(PROBLEMS.length, 100);
+assert.equal(new Set(PROBLEMS.map(p => p.id)).size, 100);
+assert.equal(TEMPLATES.length, 16);
+assert.equal(TOP20_IDS.size, 20);
+for (const id of TOP20_IDS) assert(PROBLEMS.some(p => p.id === id));
+for (const p of PROBLEMS) {
+  assert(TEMPLATES.some(t => t.id === p.tpl), p.title);
+  const { detail, slug, ex } = PROBLEM_DOCS[p.id];
+  assert(detail && slug && ex && ACM_SPECS[p.id].desc, p.title);
+  assert.equal(DRILLS[p.id].length, 4);
+  for (const code of [p.code, buildAcmProgram(p)]) {
+    assert.match(code, /§§.+?§§/);
+    assert(!code.replace(/§§.+?§§/g, '').includes('§'), p.title);
+  }
+}
+console.log('Validated 100 problems, drills, code blanks and template references.');
+
+if (process.argv.includes('--java')) {
+  const cwd = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hot100-'));
+  try {
+    const files = PROBLEMS.map(p => {
+      const dir = 'q' + p.id;
+      fs.mkdirSync(path.join(cwd, dir));
+      const file = dir + '/Main.java';
+      fs.writeFileSync(path.join(cwd, file), 'package ' + dir + ';\n' + buildAcmProgram(p).replaceAll('§§', ''));
+      return file;
+    });
+    execFileSync('javac', ['-encoding', 'UTF-8', ...files], {cwd});
+    for (const { id, title } of PROBLEMS) {
+      const sample = ACM_SPECS[id];
+      for (const [input, expected] of [[sample.in, sample.out], DRILLS[id]]) {
+        const output = execFileSync('java', ['-cp', '.', 'q' + id + '.Main'], {
+          cwd, input: input + '\n', encoding: 'utf8', timeout: 5000
+        });
+        assert.equal(output.trimEnd(), expected.trimEnd(), '#' + id + ' ' + title + ' ' + JSON.stringify(input));
+      }
+    }
+    console.log('Compiled 100 Java programs and verified 200 cases.');
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+// Test scheduling without waiting in real time or touching browser storage.
+let now = Date.now();
+const practice = fs.readFileSync(path.join(__dirname, '../source/hot100/practice.js'), 'utf8');
+const model = vm.runInNewContext(source + '\n' + practice + `
+  let data = readBackup({1:'green', 3:'yellow'});
+  ({ data, due, wrong, rate, recommend, readBackup, searchProblems, optionsFor, normalized, signature })
+`, { Date:{now:()=>now}, localStorage:{setItem(){}} });
+assert(model.due(3));
+assert(!model.due(1));
+assert.equal(model.recommend('smart').id, 3);
+assert.throws(() => model.readBackup({'nonsense':'green'}));
+assert.throws(() => model.readBackup({3:'unknown'}));
+assert.equal(model.searchProblems('#1').length, 1);
+assert.equal(model.searchProblems('twoSum')[0].id, 1);
+assert.equal(model.normalized('x + 1;'), model.normalized('x+1'));
+assert.notEqual(model.normalized('x++'), model.normalized('x + +'));
+for (const p of PROBLEMS) {
+  const options = model.optionsFor(p).map(t => t.id);
+  assert.equal(new Set(options).size, 4);
+  assert(options.includes(p.tpl));
+  assert(model.signature(p), p.title);
+}
+model.rate(3, 'red');
+assert(!model.due(3) && model.wrong(3));
+now += 600000;
+assert(model.due(3));
+model.rate(3, 'green');
+assert(!model.due(3) && !model.wrong(3));
+for (const days of [3, 7, 14, 30, 30]) {
+  now += days * 86400000 - 1;
+  assert(!model.due(3));
+  now++;
+  assert(model.due(3));
+  model.rate(3,'green');
+}
+model.data.drafts[3] = {blind:'int a;',acm:'class Main {}'};
+assert.deepEqual(model.readBackup(JSON.parse(JSON.stringify(model.data))).drafts[3], {blind:'int a;',acm:'class Main {}'});
+console.log('Verified backup migration, spaced review, search, signatures and quiz choices.');

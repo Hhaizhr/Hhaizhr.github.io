@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "hexo clean && hexo generate",
-    "check:theme": "npm run build && node test/check-theme.cjs",
+    "check:theme": "npm run build && node test/check-theme.cjs && node test/check-hot100.cjs",
+    "check:hot100": "node test/check-hot100.cjs --java",
     "clean": "hexo clean",
     "server": "hexo server"
   },
