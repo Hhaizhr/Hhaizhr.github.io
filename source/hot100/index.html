@@ -4190,7 +4190,7 @@ function renderReflex() {
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btnToggleReflexCode" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">
-            ${state.reflexShowCode ? '🙈 收起代码' : '📖 本页展完整代码 (C)'}
+            ${state.reflexShowCode ? '🙈 收起代码 (V)' : '📖 本页展完整代码 (V)'}
           </button>
           <button id="goClozeFromReflex" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
             🧩 立刻去挖空手撕 →
@@ -4207,10 +4207,11 @@ function renderReflex() {
           ${renderFullCode(p)}
         </div>
       ` : ''}
+      <div class="text-xs text-[var(--muted-foreground)] pt-1">快捷键：V 展/收代码 · 1/2/3 标红黄绿并切下题 · Space / → 下一题</div>
     </div>
   ` : `
     <div class="flex items-center justify-between pt-2">
-      <span class="text-xs text-[var(--muted-foreground)]">快捷键：A/B/C/D 秒选 · Space 翻卡 · C 展代码 · 1/2/3 标红黄绿</span>
+      <span class="text-xs text-[var(--muted-foreground)]">快捷键：A/B/C/D 选模板 · Space 直接翻卡</span>
       <button id="btnRevealReflex" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">
         想不出来，直接翻卡 (Space)
       </button>
@@ -5170,6 +5171,7 @@ document.getElementById('importBackup').onclick = () => {
 };
 
 window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (state.tab === 'reflex') {
@@ -5185,7 +5187,7 @@ window.addEventListener('keydown', (e) => {
         state.reflexFlipped = true;
         render();
       }
-    } else if (state.reflexFlipped && k === 'c') {
+    } else if (state.reflexFlipped && k === 'v') {
       state.reflexShowCode = !state.reflexShowCode;
       render();
     } else if (state.reflexFlipped && (k === '1' || k === '2' || k === '3')) {
