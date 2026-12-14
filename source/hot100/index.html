@@ -2837,140 +2837,102 @@ int[][] dirs = §§{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}§§;`
 
 const ACM_TEMPLATES = [
   {
-    id: 'acm_io',
-    title: 'ACM 通用快读骨架（BufferedReader 读数组/矩阵）',
-    when: '字节 / 美团 / 华为 / 阿里手撕与笔试：自己写 Main + main() 读标准输入并打印输出',
-    pitfall: '用 Scanner.nextInt() 后如果接 nextLine() 会读到残留回车！面试直接背 BufferedReader + split("\\\\s+") 最稳！',
-    code: `import java.io.*;
-import java.util.*;
+    id: 'acm_interview',
+    title: '面试手撕自测极简壳（不用读 stdin，6 行直接跑！）',
+    when: '面试官让你自己写 main 跑个用例看结果（90% 面试手撕用这个就够！）',
+    pitfall: '数组用 Arrays.toString(res) 1 行打印，链表 1 行 new 出来直接测，别写一堆废话！',
+    code: `import java.util.*;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        BufferedReader br = new BufferedReader(§§new InputStreamReader(System.in)§§);
-        int n = Integer.parseInt(br.readLine().trim());
-        String[] parts = §§br.readLine().trim().split("\\\\s+")§§;
+    public static void main(String[] args) {
+        int[] res = new Main().twoSum(§§new int[]{2, 7, 11, 15}§§, 9);
+        System.out.println(§§Arrays.toString(res)§§);
+    }
+}`
+  },
+  {
+    id: 'acm_io',
+    title: '笔试通用 Scanner 极简读入（读数组 / 矩阵 / 字符串）',
+    when: '牛客/赛码网笔试必须从 stdin 读输入：95% 的题用 Scanner 3 行搞定（大数据量 n>10^5 再换 BufferedReader）',
+    pitfall: 'sc.nextInt() 后面如果紧跟 sc.nextLine() 会读到残留回车；纯读单词/字符串用 sc.next() 最稳！',
+    code: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = §§new Scanner(System.in)§§;
+        int n = §§sc.nextInt()§§, k = sc.nextInt();
         int[] nums = new int[n];
-        for (int i = 0; i < n; i++) nums[i] = §§Integer.parseInt(parts[i])§§;
-
-        System.out.println(new Main().solve(nums));
+        for (int i = 0; i < n; i++) nums[i] = §§sc.nextInt()§§;
+        System.out.println(Arrays.toString(new Main().solve(nums, k)));
     }
-
-    int solve(int[] nums) {
-        return 0;
-    }
+    int[] solve(int[] nums, int k) { return nums; }
 }`
   },
   {
     id: 'acm_list',
-    title: 'ACM 手写链表：定义 ListNode + 数组建链表 + 打印自测',
-    when: '面试官让你在白板/ACM 环境手写反转链表、K个一组翻转、合并链表并自己跑用例',
-    pitfall: '建链表永远用 dummy 哑节点尾插；打印时加空格或 "->" 方便一眼看清结果。',
-    code: `static class ListNode {
-    int val;
-    ListNode next;
-    ListNode(int v) { this.val = v; }
-    ListNode(int v, ListNode n) { this.val = v; this.next = n; }
-}
+    title: '极简链表 ACM：1 行定义 + 2 行建链 + 1 行打印',
+    when: '反转链表、K个一组翻转、删倒数第N节点等所有单链表题',
+    pitfall: '用 while (sc.hasNextInt()) 直接读整条链表，for 循环 1 行打印，零冗余工具方法！',
+    code: `static class ListNode { int val; ListNode next; ListNode(int v) { val = v; } ListNode(int v, ListNode n) { val = v; next = n; } }
 
-static ListNode buildList(int[] a) {
-    ListNode dummy = new ListNode(0), p = dummy;
-    for (int x : a) {
-        §§p.next = new ListNode(x)§§;
-        p = p.next;
-    }
-    return §§dummy.next§§;
-}
-
-static void printList(ListNode head) {
-    StringBuilder sb = new StringBuilder();
-    for (ListNode p = head; p != null; p = p.next) {
-        if (sb.length() > 0) sb.append(" -> ");
-        sb.append(p.val);
-    }
-    System.out.println(sb);
+public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    ListNode d = new ListNode(0), p = d;
+    while (§§sc.hasNextInt()§§) { p.next = §§new ListNode(sc.nextInt())§§; p = p.next; }
+    for (ListNode r = new Main().reverseList(d.next); r != null; r = r.next) System.out.print(§§r.val + " "§§);
 }`
   },
   {
     id: 'acm_tree',
-    title: 'ACM 手写二叉树：定义 TreeNode + 层序数组建树（支持 null）',
-    when: '面试官给你输入 "1 2 3 null 4" 让你现场建二叉树并跑层序遍历/LCA/最大路径和',
-    pitfall: '用 Queue 逐个给当前节点挂左、右孩子；遇到 "null" 或 "#" 跳过即可！',
-    code: `static class TreeNode {
-    int val;
-    TreeNode left, right;
-    TreeNode(int v) { this.val = v; }
-}
+    title: '极简二叉树 ACM：1 行定义 + 层序数组建树（支持 null）',
+    when: '输入 "1 2 3 null 4" 建二叉树跑层序/LCA/最大路径和',
+    pitfall: '按空格 split 后用队列逐个挂 left / right，遇到 "null" 跳过就行。',
+    code: `static class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }
 
-// 示例输入: String[] arr = {"1", "2", "3", "null", "4"};
-static TreeNode buildTree(String[] arr) {
-    if (arr.length == 0 || arr[0].equals("null")) return null;
-    TreeNode root = new TreeNode(Integer.parseInt(arr[0]));
-    Queue<TreeNode> q = new ArrayDeque<>();
-    q.offer(root);
-    int i = 1;
-    while (!q.isEmpty() && i < arr.length) {
-        TreeNode cur = §§q.poll()§§;
-        if (i < arr.length && !arr[i].equals("null")) {
-            cur.left = new TreeNode(Integer.parseInt(arr[i]));
-            §§q.offer(cur.left)§§;
-        }
-        i++;
-        if (i < arr.length && !arr[i].equals("null")) {
-            cur.right = new TreeNode(Integer.parseInt(arr[i]));
-            §§q.offer(cur.right)§§;
-        }
+static TreeNode buildTree(String s) {
+    String[] a = s.trim().split(" ");
+    if (a.length == 0 || a[0].equals("null")) return null;
+    TreeNode root = new TreeNode(Integer.parseInt(a[0]));
+    Queue<TreeNode> q = new ArrayDeque<>(); q.offer(root);
+    for (int i = 1; i < a.length && !q.isEmpty(); ) {
+        TreeNode c = §§q.poll()§§;
+        if (!a[i].equals("null")) { c.left = new TreeNode(Integer.parseInt(a[i])); §§q.offer(c.left)§§; }
+        if (++i < a.length && !a[i].equals("null")) { c.right = new TreeNode(Integer.parseInt(a[i])); §§q.offer(c.right)§§; }
         i++;
     }
     return root;
 }`
-  },
-  {
-    id: 'acm_multi',
-    title: '多组测试数据循环读入 + StringBuilder 批量输出',
-    when: '题目没给组数 T，要求读到 EOF 为止；或输出行数极多（防止 System.out.println 超时）',
-    pitfall: '循环里顺手跳过空行 if (line.trim().isEmpty()) continue;，最后一次性 System.out.print(out)！',
-    code: `BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-StringBuilder out = new StringBuilder();
-String line;
-while (§§(line = br.readLine()) != null§§) {
-    line = line.trim();
-    if (line.isEmpty()) continue;
-    String[] p = line.split("\\\\s+");
-    int a = Integer.parseInt(p[0]), b = Integer.parseInt(p[1]);
-    §§out.append(a + b).append('\\n')§§;
-}
-System.out.print(out);`
   }
 ];
 
-// ==================== 100 题 ACM 全套模式配置与生成器 ====================
+// ==================== 100 题 极简 Scanner 邪修 ACM 生成器 ====================
 const ACM_SPECS = {
-  1:   { kind: 'arr_k', fn: 'twoSum', ret: 'arr', desc: '第1行 n target；第2行 n 个整数；输出两数下标', in: '4 9\n2 7 11 15', out: '0 1' },
-  49:  { kind: 'str_arr', fn: 'groupAnagrams', ret: 'obj', desc: '1行空格分隔的字符串；输出分组结果', in: 'eat tea tan ate nat bat', out: '[[eat, tea, ate], [bat], [tan, nat]]' },
+  1:   { kind: 'arr_k', fn: 'twoSum', ret: 'arr', desc: '第1行 n target；第2行 n 个整数；输出两数下标', in: '4 9\n2 7 11 15', out: '[0, 1]' },
+  49:  { kind: 'str_arr', fn: 'groupAnagrams', ret: 'val', desc: '1行空格分隔的字符串；输出分组结果', in: 'eat tea tan ate nat bat', out: '[[eat, tea, ate], [bat], [tan, nat]]' },
   128: { kind: 'arr', fn: 'longestConsecutive', ret: 'val', desc: '第1行 n；第2行 n 个整数；输出最长连续长度', in: '6\n100 4 200 1 3 2', out: '4' },
   560: { kind: 'arr_k', fn: 'subarraySum', ret: 'val', desc: '第1行 n k；第2行 n 个整数；输出子数组个数', in: '3 2\n1 1 1', out: '2' },
   437: { kind: 'tree_k', fn: 'pathSum', ret: 'val', desc: '第1行 targetSum；第2行层序二叉树(null表空)；输出路径数', in: '8\n10 5 -3 3 2 null 11 3 -2 null 1', out: '3' },
   138: { kind: 'list_random', fn: 'copyRandomList', ret: 'custom', desc: '第1行 n；后 n 行每行 val randomIdx(-1表空)；输出复制后 val:randomVal', in: '3\n7 -1\n13 0\n11 2', out: '7:null 13:7 11:11' },
-  283: { kind: 'arr', fn: 'moveZeroes', ret: 'void_arr', desc: '第1行 n；第2行 n 个整数；输出移动零后的数组', in: '5\n0 1 0 3 12', out: '1 3 12 0 0' },
+  283: { kind: 'arr', fn: 'moveZeroes', ret: 'void_arr', desc: '第1行 n；第2行 n 个整数；输出移动零后的数组', in: '5\n0 1 0 3 12', out: '[1, 3, 12, 0, 0]' },
   11:  { kind: 'arr', fn: 'maxArea', ret: 'val', desc: '第1行 n；第2行 n 个柱高；输出最大盛水量', in: '9\n1 8 6 2 5 4 8 3 7', out: '49' },
-  15:  { kind: 'arr', fn: 'threeSum', ret: 'obj', desc: '第1行 n；第2行 n 个整数；输出和为0的三元组', in: '6\n-1 0 1 2 -1 -4', out: '[[-1, -1, 2], [-1, 0, 1]]' },
+  15:  { kind: 'arr', fn: 'threeSum', ret: 'val', desc: '第1行 n；第2行 n 个整数；输出和为0的三元组', in: '6\n-1 0 1 2 -1 -4', out: '[[-1, -1, 2], [-1, 0, 1]]' },
   42:  { kind: 'arr', fn: 'trap', ret: 'val', desc: '第1行 n；第2行 n 个柱高；输出接雨水总量', in: '12\n0 1 0 2 1 0 1 3 2 1 2 1', out: '6' },
-  75:  { kind: 'arr', fn: 'sortColors', ret: 'void_arr', desc: '第1行 n；第2行仅含0/1/2的数组；输出排序后数组', in: '6\n2 0 2 1 1 0', out: '0 0 1 1 2 2' },
+  75:  { kind: 'arr', fn: 'sortColors', ret: 'void_arr', desc: '第1行 n；第2行仅含0/1/2的数组；输出排序后数组', in: '6\n2 0 2 1 1 0', out: '[0, 0, 1, 1, 2, 2]' },
   287: { kind: 'arr', fn: 'findDuplicate', ret: 'val', desc: '第1行 n+1；第2行 n+1 个数；输出唯一重复数', in: '5\n1 3 4 2 2', out: '2' },
   5:   { kind: 'str', fn: 'longestPalindrome', ret: 'val', desc: '1行字符串 s；输出最长回文子串', in: 'babad', out: 'bab' },
   3:   { kind: 'str', fn: 'lengthOfLongestSubstring', ret: 'val', desc: '1行字符串 s；输出无重复最长子串长度', in: 'abcabcbb', out: '3' },
-  438: { kind: 'two_str', fn: 'findAnagrams', ret: 'obj', desc: '第1行 s；第2行 p；输出所有异位词起始下标', in: 'cbaebabacd\nabc', out: '[0, 6]' },
+  438: { kind: 'two_str', fn: 'findAnagrams', ret: 'val', desc: '第1行 s；第2行 p；输出所有异位词起始下标', in: 'cbaebabacd\nabc', out: '[0, 6]' },
   76:  { kind: 'two_str', fn: 'minWindow', ret: 'val', desc: '第1行 s；第2行 t；输出最小覆盖子串', in: 'ADOBECODEBANC\nABC', out: 'BANC' },
-  239: { kind: 'arr_k', fn: 'maxSlidingWindow', ret: 'arr', desc: '第1行 n k；第2行 n 个整数；输出各窗口最大值', in: '8 3\n1 3 -1 -3 5 3 6 7', out: '3 3 5 5 6 7' },
-  56:  { kind: 'intervals', fn: 'merge', ret: 'mat', desc: '第1行区间数 n；后 n 行每行 l r；输出合并后区间', in: '4\n1 3\n2 6\n8 10\n15 18', out: '1 6\n8 10\n15 18' },
-  189: { kind: 'arr_k', fn: 'rotate', ret: 'void_arr', desc: '第1行 n k；第2行 n 个整数；输出右移 k 位结果', in: '7 3\n1 2 3 4 5 6 7', out: '5 6 7 1 2 3 4' },
-  238: { kind: 'arr', fn: 'productExceptSelf', ret: 'arr', desc: '第1行 n；第2行 n 个整数；输出除自身外乘积', in: '4\n1 2 3 4', out: '24 12 8 6' },
+  239: { kind: 'arr_k', fn: 'maxSlidingWindow', ret: 'arr', desc: '第1行 n k；第2行 n 个整数；输出各窗口最大值', in: '8 3\n1 3 -1 -3 5 3 6 7', out: '[3, 3, 5, 5, 6, 7]' },
+  56:  { kind: 'intervals', fn: 'merge', ret: 'mat', desc: '第1行区间数 n；后 n 行每行 l r；输出合并后区间', in: '4\n1 3\n2 6\n8 10\n15 18', out: '[[1, 6], [8, 10], [15, 18]]' },
+  189: { kind: 'arr_k', fn: 'rotate', ret: 'void_arr', desc: '第1行 n k；第2行 n 个整数；输出右移 k 位结果', in: '7 3\n1 2 3 4 5 6 7', out: '[5, 6, 7, 1, 2, 3, 4]' },
+  238: { kind: 'arr', fn: 'productExceptSelf', ret: 'arr', desc: '第1行 n；第2行 n 个整数；输出除自身外乘积', in: '4\n1 2 3 4', out: '[24, 12, 8, 6]' },
   41:  { kind: 'arr', fn: 'firstMissingPositive', ret: 'val', desc: '第1行 n；第2行 n 个整数；输出缺失最小正整数', in: '4\n3 4 -1 1', out: '2' },
-  73:  { kind: 'mat_int', fn: 'setZeroes', ret: 'void_mat', desc: '第1行 m n；后 m 行矩阵；输出置零后矩阵', in: '3 3\n1 1 1\n1 0 1\n1 1 1', out: '1 0 1\n0 0 0\n1 0 1' },
-  54:  { kind: 'mat_int', fn: 'spiralOrder', ret: 'obj', desc: '第1行 m n；后 m 行矩阵；输出顺时针螺旋序', in: '3 3\n1 2 3\n4 5 6\n7 8 9', out: '[1, 2, 3, 6, 9, 8, 7, 4, 5]' },
-  48:  { kind: 'mat_int', fn: 'rotate', ret: 'void_mat', desc: '第1行 n n；后 n 行矩阵；输出顺时针旋转90°矩阵', in: '3 3\n1 2 3\n4 5 6\n7 8 9', out: '7 4 1\n8 5 2\n9 6 3' },
+  73:  { kind: 'mat_int', fn: 'setZeroes', ret: 'void_mat', desc: '第1行 m n；后 m 行矩阵；输出置零后矩阵', in: '3 3\n1 1 1\n1 0 1\n1 1 1', out: '[[1, 0, 1], [0, 0, 0], [1, 0, 1]]' },
+  54:  { kind: 'mat_int', fn: 'spiralOrder', ret: 'val', desc: '第1行 m n；后 m 行矩阵；输出顺时针螺旋序', in: '3 3\n1 2 3\n4 5 6\n7 8 9', out: '[1, 2, 3, 6, 9, 8, 7, 4, 5]' },
+  48:  { kind: 'mat_int', fn: 'rotate', ret: 'void_mat', desc: '第1行 n n；后 n 行矩阵；输出顺时针旋转90°矩阵', in: '3 3\n1 2 3\n4 5 6\n7 8 9', out: '[[7, 4, 1], [8, 5, 2], [9, 6, 3]]' },
   240: { kind: 'mat_int_t', fn: 'searchMatrix', ret: 'val', desc: '第1行 m n target；后 m 行矩阵；输出 true/false', in: '3 3 5\n1 4 7\n2 5 8\n3 6 9', out: 'true' },
-  118: { kind: 'one_int', fn: 'generate', ret: 'obj', desc: '1行整数 numRows；输出杨辉三角前 n 行', in: '4', out: '[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]' },
+  118: { kind: 'one_int', fn: 'generate', ret: 'val', desc: '1行整数 numRows；输出杨辉三角前 n 行', in: '4', out: '[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]' },
   206: { kind: 'list1', fn: 'reverseList', ret: 'list', desc: '1行空格分隔的链表值；输出反转后的链表', in: '1 2 3 4 5', out: '5 4 3 2 1' },
   21:  { kind: 'list2', fn: 'mergeTwoLists', ret: 'list', desc: '第1行链表1；第2行链表2；输出合并后升序链表', in: '1 2 4\n1 3 4', out: '1 1 2 3 4 4' },
   2:   { kind: 'list2', fn: 'addTwoNumbers', ret: 'list', desc: '第1行逆序数1；第2行逆序数2；输出相加后链表', in: '2 4 3\n5 6 4', out: '7 0 8' },
@@ -2983,7 +2945,7 @@ const ACM_SPECS = {
   141: { kind: 'list_cycle', fn: 'hasCycle', ret: 'val', desc: '第1行环入口下标 pos(-1表无环)；第2行链表值；输出是否有环', in: '1\n3 2 0 -4', out: 'true' },
   142: { kind: 'list_cycle', fn: 'detectCycle', ret: 'node_val', desc: '第1行环入口下标 pos(-1表无环)；第2行链表值；输出入口节点值', in: '1\n3 2 0 -4', out: '2' },
   234: { kind: 'list1', fn: 'isPalindrome', ret: 'val', desc: '1行链表值；输出是否为回文链表', in: '1 2 2 1', out: 'true' },
-  94:  { kind: 'tree', fn: 'inorderTraversal', ret: 'obj', desc: '1行层序二叉树(null表空)；输出中序遍历', in: '1 null 2 3', out: '[1, 3, 2]' },
+  94:  { kind: 'tree', fn: 'inorderTraversal', ret: 'val', desc: '1行层序二叉树(null表空)；输出中序遍历', in: '1 null 2 3', out: '[1, 3, 2]' },
   104: { kind: 'tree', fn: 'maxDepth', ret: 'val', desc: '1行层序二叉树；输出最大深度', in: '3 9 20 null null 15 7', out: '3' },
   226: { kind: 'tree', fn: 'invertTree', ret: 'tree', desc: '1行层序二叉树；输出翻转后的层序遍历', in: '4 2 7 1 3 6 9', out: '4 7 2 9 6 3 1' },
   101: { kind: 'tree', fn: 'isSymmetric', ret: 'val', desc: '1行层序二叉树；输出是否轴对称', in: '1 2 2 3 4 4 3', out: 'true' },
@@ -2994,44 +2956,44 @@ const ACM_SPECS = {
   105: { kind: 'two_arr_same', fn: 'buildTree', ret: 'tree', desc: '第1行 n；第2行前序；第3行中序；输出建树后的层序', in: '5\n3 9 20 15 7\n9 3 15 20 7', out: '3 9 20 15 7' },
   108: { kind: 'arr', fn: 'sortedArrayToBST', ret: 'tree', desc: '第1行 n；第2行升序数组；输出平衡BST层序', in: '5\n-10 -3 0 5 9', out: '0 -10 5 -3 9' },
   98:  { kind: 'tree', fn: 'isValidBST', ret: 'val', desc: '1行层序二叉树；输出是否为合法BST', in: '2 1 3', out: 'true' },
-  102: { kind: 'tree', fn: 'levelOrder', ret: 'obj', desc: '1行层序二叉树；输出分层遍历结果', in: '3 9 20 null null 15 7', out: '[[3], [9, 20], [15, 7]]' },
-  199: { kind: 'tree', fn: 'rightSideView', ret: 'obj', desc: '1行层序二叉树；输出右视图列表', in: '1 2 3 null 5 null 4', out: '[1, 3, 4]' },
+  102: { kind: 'tree', fn: 'levelOrder', ret: 'val', desc: '1行层序二叉树；输出分层遍历结果', in: '3 9 20 null null 15 7', out: '[[3], [9, 20], [15, 7]]' },
+  199: { kind: 'tree', fn: 'rightSideView', ret: 'val', desc: '1行层序二叉树；输出右视图列表', in: '1 2 3 null 5 null 4', out: '[1, 3, 4]' },
   230: { kind: 'tree_k', fn: 'kthSmallest', ret: 'val', desc: '第1行 k；第2行层序BST；输出第 k 小元素', in: '1\n3 1 4 null 2', out: '1' },
   200: { kind: 'mat_char', fn: 'numIslands', ret: 'val', desc: '第1行 m n；后 m 行每行连续0/1字符；输出岛屿数', in: '4 5\n11110\n11010\n11000\n00000', out: '1' },
   994: { kind: 'mat_int', fn: 'orangesRotting', ret: 'val', desc: '第1行 m n；后 m 行 0/1/2 网格；输出最少腐烂分钟数', in: '3 3\n2 1 1\n1 1 0\n0 1 1', out: '4' },
   207: { kind: 'course', fn: 'canFinish', ret: 'val', desc: '第1行课程数 n 与依赖边数 m；后 m 行每行 a b；输出能否修完', in: '2 1\n1 0', out: 'true' },
-  46:  { kind: 'arr', fn: 'permute', ret: 'obj', desc: '第1行 n；第2行 n 个不同整数；输出所有全排列', in: '2\n1 2', out: '[[1, 2], [2, 1]]' },
-  78:  { kind: 'arr', fn: 'subsets', ret: 'obj', desc: '第1行 n；第2行 n 个不同整数；输出所有子集', in: '2\n1 2', out: '[[], [1], [1, 2], [2]]' },
-  17:  { kind: 'str', fn: 'letterCombinations', ret: 'obj', desc: '1行数字串；输出所有字母组合', in: '23', out: '[ad, ae, af, bd, be, bf, cd, ce, cf]' },
-  39:  { kind: 'arr_k', fn: 'combinationSum', ret: 'obj', desc: '第1行 n target；第2行候选数组；输出所有组合', in: '4 7\n2 3 6 7', out: '[[2, 2, 3], [7]]' },
-  22:  { kind: 'one_int', fn: 'generateParenthesis', ret: 'obj', desc: '1行整数 n；输出所有合法括号组合', in: '2', out: '[(()), ()()]' },
+  46:  { kind: 'arr', fn: 'permute', ret: 'val', desc: '第1行 n；第2行 n 个不同整数；输出所有全排列', in: '2\n1 2', out: '[[1, 2], [2, 1]]' },
+  78:  { kind: 'arr', fn: 'subsets', ret: 'val', desc: '第1行 n；第2行 n 个不同整数；输出所有子集', in: '2\n1 2', out: '[[], [1], [1, 2], [2]]' },
+  17:  { kind: 'str', fn: 'letterCombinations', ret: 'val', desc: '1行数字串；输出所有字母组合', in: '23', out: '[ad, ae, af, bd, be, bf, cd, ce, cf]' },
+  39:  { kind: 'arr_k', fn: 'combinationSum', ret: 'val', desc: '第1行 n target；第2行候选数组；输出所有组合', in: '4 7\n2 3 6 7', out: '[[2, 2, 3], [7]]' },
+  22:  { kind: 'one_int', fn: 'generateParenthesis', ret: 'val', desc: '1行整数 n；输出所有合法括号组合', in: '2', out: '[(()), ()()]' },
   79:  { kind: 'mat_char_w', fn: 'exist', ret: 'val', desc: '第1行 m n；第2行目标词 word；后 m 行字符网格；输出 true/false', in: '3 4\nABCCED\nABCE\nSFCS\nADEE', out: 'true' },
-  131: { kind: 'str', fn: 'partition', ret: 'obj', desc: '1行字符串 s；输出所有回文分割方案', in: 'aab', out: '[[a, a, b], [aa, b]]' },
-  51:  { kind: 'one_int', fn: 'solveNQueens', ret: 'obj', desc: '1行整数 n；输出所有 N 皇后棋盘摆法', in: '4', out: '[[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]' },
+  131: { kind: 'str', fn: 'partition', ret: 'val', desc: '1行字符串 s；输出所有回文分割方案', in: 'aab', out: '[[a, a, b], [aa, b]]' },
+  51:  { kind: 'one_int', fn: 'solveNQueens', ret: 'val', desc: '1行整数 n；输出所有 N 皇后棋盘摆法', in: '4', out: '[[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]' },
   35:  { kind: 'arr_k', fn: 'searchInsert', ret: 'val', desc: '第1行 n target；第2行升序数组；输出插入下标', in: '4 5\n1 3 5 6', out: '2' },
   74:  { kind: 'mat_int_t', fn: 'searchMatrix', ret: 'val', desc: '第1行 m n target；后 m 行有序矩阵；输出 true/false', in: '3 4 3\n1 3 5 7\n10 11 16 20\n23 30 34 60', out: 'true' },
-  34:  { kind: 'arr_k', fn: 'searchRange', ret: 'arr', desc: '第1行 n target；第2行升序数组；输出首尾下标', in: '6 8\n5 7 7 8 8 10', out: '3 4' },
+  34:  { kind: 'arr_k', fn: 'searchRange', ret: 'arr', desc: '第1行 n target；第2行升序数组；输出首尾下标', in: '6 8\n5 7 7 8 8 10', out: '[3, 4]' },
   33:  { kind: 'arr_k', fn: 'search', ret: 'val', desc: '第1行 n target；第2行旋转有序数组；输出 target 下标', in: '7 0\n4 5 6 7 0 1 2', out: '4' },
   153: { kind: 'arr', fn: 'findMin', ret: 'val', desc: '第1行 n；第2行旋转有序数组；输出最小值', in: '5\n3 4 5 1 2', out: '1' },
   4:   { kind: 'two_arr', fn: 'findMedianSortedArrays', ret: 'val', desc: '第1行 m n；第2行有序数组A；第3行有序数组B；输出中位数', in: '2 1\n1 3\n2', out: '2.0' },
   20:  { kind: 'str', fn: 'isValid', ret: 'val', desc: '1行括号字符串；输出是否有效', in: '()[]{}', out: 'true' },
   155: { kind: 'design_minstack', fn: 'MinStack', ret: 'custom', desc: '每行一条指令：push x / pop / top / getMin；输出查询结果', in: 'push -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin', out: '-3\n0\n-2' },
   394: { kind: 'str', fn: 'decodeString', ret: 'val', desc: '1行编码字符串；输出解码后字符串', in: '3[a2[c]]', out: 'accaccacc' },
-  739: { kind: 'arr', fn: 'dailyTemperatures', ret: 'arr', desc: '第1行 n；第2行每日温度；输出等待升温天数', in: '8\n73 74 75 71 69 72 76 73', out: '1 1 4 2 1 1 0 0' },
+  739: { kind: 'arr', fn: 'dailyTemperatures', ret: 'arr', desc: '第1行 n；第2行每日温度；输出等待升温天数', in: '8\n73 74 75 71 69 72 76 73', out: '[1, 1, 4, 2, 1, 1, 0, 0]' },
   84:  { kind: 'arr', fn: 'largestRectangleArea', ret: 'val', desc: '第1行 n；第2行柱子高度；输出最大矩形面积', in: '6\n2 1 5 6 2 3', out: '10' },
   32:  { kind: 'str', fn: 'longestValidParentheses', ret: 'val', desc: '1行括号串；输出最长有效括号长度', in: ')()())', out: '4' },
   215: { kind: 'arr_k', fn: 'findKthLargest', ret: 'val', desc: '第1行 n k；第2行数组；输出第 k 大元素', in: '6 2\n3 2 1 5 6 4', out: '5' },
-  347: { kind: 'arr_k', fn: 'topKFrequent', ret: 'arr_sorted', desc: '第1行 n k；第2行数组；输出前 k 高频元素(升序打印)', in: '6 2\n1 1 1 2 2 3', out: '1 2' },
+  347: { kind: 'arr_k', fn: 'topKFrequent', ret: 'arr_sorted', desc: '第1行 n k；第2行数组；输出前 k 高频元素(升序打印)', in: '6 2\n1 1 1 2 2 3', out: '[1, 2]' },
   295: { kind: 'design_median', fn: 'MedianFinder', ret: 'custom', desc: '每行指令：add x / median；输出每次查询的中位数', in: 'add 1\nadd 2\nmedian\nadd 3\nmedian', out: '1.5\n2.0' },
   146: { kind: 'design_lru', fn: 'LRUCache', ret: 'custom', desc: '第1行容量 cap；后每行 put k v 或 get k；输出每次 get 结果', in: '2\nput 1 1\nput 2 2\nget 1\nput 3 3\nget 2', out: '1\n-1' },
   208: { kind: 'design_trie', fn: 'Trie', ret: 'custom', desc: '每行指令：insert w / search w / startsWith p；输出查询布尔值', in: 'insert apple\nsearch apple\nsearch app\nstartsWith app\ninsert app\nsearch app', out: 'true\nfalse\ntrue\ntrue' },
   121: { kind: 'arr', fn: 'maxProfit', ret: 'val', desc: '第1行 n；第2行每日股价；输出单次买卖最大利润', in: '6\n7 1 5 3 6 4', out: '5' },
   55:  { kind: 'arr', fn: 'canJump', ret: 'val', desc: '第1行 n；第2行每格最大步长；输出能否到达终点', in: '5\n2 3 1 1 4', out: 'true' },
   45:  { kind: 'arr', fn: 'jump', ret: 'val', desc: '第1行 n；第2行每格最大步长；输出最少跳跃次数', in: '5\n2 3 1 1 4', out: '2' },
-  763: { kind: 'str', fn: 'partitionLabels', ret: 'obj', desc: '1行小写字符串；输出划分各段长度', in: 'ababcbacadefegdehijhklij', out: '[9, 7, 8]' },
+  763: { kind: 'str', fn: 'partitionLabels', ret: 'val', desc: '1行小写字符串；输出划分各段长度', in: 'ababcbacadefegdehijhklij', out: '[9, 7, 8]' },
   136: { kind: 'arr', fn: 'singleNumber', ret: 'val', desc: '第1行 n；第2行数组；输出唯一只出现一次的数', in: '5\n4 1 2 1 2', out: '4' },
   169: { kind: 'arr', fn: 'majorityElement', ret: 'val', desc: '第1行 n；第2行数组；输出多数元素', in: '7\n2 2 1 1 1 2 2', out: '2' },
-  31:  { kind: 'arr', fn: 'nextPermutation', ret: 'void_arr', desc: '第1行 n；第2行排列数组；输出下一个更大排列', in: '3\n1 2 3', out: '1 3 2' },
+  31:  { kind: 'arr', fn: 'nextPermutation', ret: 'void_arr', desc: '第1行 n；第2行排列数组；输出下一个更大排列', in: '3\n1 2 3', out: '[1, 3, 2]' },
   70:  { kind: 'one_int', fn: 'climbStairs', ret: 'val', desc: '1行整数 n；输出爬到第 n 阶方法数', in: '5', out: '8' },
   198: { kind: 'arr', fn: 'rob', ret: 'val', desc: '第1行 n；第2行每间房金额；输出最高偷窃金额', in: '4\n2 7 9 3', out: '11' },
   53:  { kind: 'arr', fn: 'maxSubArray', ret: 'val', desc: '第1行 n；第2行数组；输出最大连续子数组和', in: '9\n-2 1 -3 4 -1 2 1 -5 4', out: '6' },
@@ -3057,278 +3019,226 @@ function buildAcmProgram(p) {
   const coreClean = p.code.replace(/§§([\s\S]*?)§§/g, '$1');
   const isClassCore = coreClean.trim().startsWith('class ');
   const helpers = [];
+  const addHelper = (h) => { if (!helpers.includes(h)) helpers.push(h); };
   let mainBody = '';
 
   const printCall = (callExpr, ret) => {
-    if (ret === 'val' || ret === 'obj') return `System.out.println(§§${callExpr}§§);`;
-    if (ret === 'arr') return `int[] res = §§${callExpr}§§;\n        printArr(res);`;
-    if (ret === 'arr_sorted') return `int[] res = §§${callExpr}§§;\n        Arrays.sort(res);\n        printArr(res);`;
-    if (ret === 'void_arr') return `§§${callExpr}§§;\n        printArr(nums);`;
-    if (ret === 'mat') return `int[][] res = §§${callExpr}§§;\n        for (int[] row : res) printArr(row);`;
-    if (ret === 'void_mat') return `§§${callExpr}§§;\n        for (int[] row : mat) printArr(row);`;
-    if (ret === 'list') return `ListNode res = §§${callExpr}§§;\n        printList(res);`;
-    if (ret === 'node_val') return `ListNode res = §§${callExpr}§§;\n        System.out.println(res == null ? -1 : res.val);`;
-    if (ret === 'tree') return `TreeNode res = §§${callExpr}§§;\n        printTree(res);`;
-    if (ret === 'tree_right') return `§§${callExpr}§§;\n        printRightChain(root);`;
+    if (ret === 'val') return `System.out.println(§§${callExpr}§§);`;
+    if (ret === 'arr') return `System.out.println(§§Arrays.toString(${callExpr})§§);`;
+    if (ret === 'arr_sorted') return `int[] res = §§${callExpr}§§;\n        Arrays.sort(res);\n        System.out.println(Arrays.toString(res));`;
+    if (ret === 'void_arr') return `§§${callExpr}§§;\n        System.out.println(Arrays.toString(nums));`;
+    if (ret === 'mat') return `System.out.println(§§Arrays.deepToString(${callExpr})§§);`;
+    if (ret === 'void_mat') return `§§${callExpr}§§;\n        System.out.println(Arrays.deepToString(mat));`;
+    if (ret === 'list') return `for (ListNode r = §§${callExpr}§§; r != null; r = r.next) System.out.print(r.val + " ");`;
+    if (ret === 'node_val') return `ListNode r = §§${callExpr}§§;\n        System.out.println(r == null ? -1 : r.val);`;
+    if (ret === 'tree') return `printTree(§§${callExpr}§§);`;
+    if (ret === 'tree_right') return `§§${callExpr}§§;\n        for (TreeNode p = root; p != null; p = p.right) System.out.print(p.val + " ");`;
     return `${callExpr};`;
   };
 
-  const addHelper = (name) => {
-    if (helpers.includes(name)) return;
-    helpers.push(name);
-  };
-
+  const call = (args) => `new Main().${sp.fn}(${args})`;
   const k = sp.kind;
+
   if (k === 'arr') {
-    mainBody = `int n = Integer.parseInt(br.readLine().trim());
-        int[] nums = §§readIntArr(br, n)§§;
-        ${printCall(`sol.${sp.fn}(nums)`, sp.ret)}`;
-    addHelper('readIntArr');
+    mainBody = `int n = §§sc.nextInt()§§;
+        int[] nums = new int[n];
+        for (int i = 0; i < n; i++) nums[i] = §§sc.nextInt()§§;
+        ${printCall(call('nums'), sp.ret)}`;
   } else if (k === 'arr_k') {
-    mainBody = `String[] first = §§br.readLine().trim().split("\\\\s+")§§;
-        int n = Integer.parseInt(first[0]), k = Integer.parseInt(first[1]);
-        int[] nums = §§readIntArr(br, n)§§;
-        ${printCall(`sol.${sp.fn}(nums, k)`, sp.ret)}`;
-    addHelper('readIntArr');
+    mainBody = `int n = sc.nextInt(), k = §§sc.nextInt()§§;
+        int[] nums = new int[n];
+        for (int i = 0; i < n; i++) nums[i] = §§sc.nextInt()§§;
+        ${printCall(call('nums, k'), sp.ret)}`;
   } else if (k === 'two_arr') {
-    mainBody = `String[] first = §§br.readLine().trim().split("\\\\s+")§§;
-        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
-        int[] a = readIntArr(br, m);
-        int[] b = §§readIntArr(br, n)§§;
-        ${printCall(`sol.${sp.fn}(a, b)`, sp.ret)}`;
-    addHelper('readIntArr');
+    mainBody = `int m = sc.nextInt(), n = §§sc.nextInt()§§;
+        int[] a = new int[m], b = new int[n];
+        for (int i = 0; i < m; i++) a[i] = sc.nextInt();
+        for (int i = 0; i < n; i++) b[i] = §§sc.nextInt()§§;
+        ${printCall(call('a, b'), sp.ret)}`;
   } else if (k === 'two_arr_same') {
-    mainBody = `int n = Integer.parseInt(br.readLine().trim());
-        int[] pre = §§readIntArr(br, n)§§;
-        int[] in = §§readIntArr(br, n)§§;
-        ${printCall(`sol.${sp.fn}(pre, in)`, sp.ret)}`;
-    addHelper('readIntArr');
+    mainBody = `int n = sc.nextInt();
+        int[] pre = new int[n], in = new int[n];
+        for (int i = 0; i < n; i++) pre[i] = §§sc.nextInt()§§;
+        for (int i = 0; i < n; i++) in[i] = §§sc.nextInt()§§;
+        ${printCall(call('pre, in'), sp.ret)}`;
   } else if (k === 'str') {
-    mainBody = `String s = §§br.readLine().trim()§§;
-        ${printCall(`sol.${sp.fn}(s)`, sp.ret)}`;
+    mainBody = `String s = §§sc.nextLine().trim()§§;
+        ${printCall(call('s'), sp.ret)}`;
   } else if (k === 'two_str') {
-    mainBody = `String s1 = §§br.readLine().trim()§§;
-        String s2 = §§br.readLine().trim()§§;
-        ${printCall(`sol.${sp.fn}(s1, s2)`, sp.ret)}`;
+    mainBody = `String s1 = §§sc.nextLine().trim()§§, s2 = §§sc.nextLine().trim()§§;
+        ${printCall(call('s1, s2'), sp.ret)}`;
   } else if (k === 'str_arr') {
-    mainBody = `String[] strs = §§br.readLine().trim().split("\\\\s+")§§;
-        ${printCall(`sol.${sp.fn}(strs)`, sp.ret)}`;
+    mainBody = `String[] strs = §§sc.nextLine().trim().split(" ")§§;
+        ${printCall(call('strs'), sp.ret)}`;
   } else if (k === 'str_dict') {
-    mainBody = `String s = br.readLine().trim();
-        List<String> dict = §§Arrays.asList(br.readLine().trim().split("\\\\s+"))§§;
-        ${printCall(`sol.${sp.fn}(s, dict)`, sp.ret)}`;
+    mainBody = `String s = sc.nextLine().trim();
+        List<String> dict = §§Arrays.asList(sc.nextLine().trim().split(" "))§§;
+        ${printCall(call('s, dict'), sp.ret)}`;
   } else if (k === 'one_int') {
-    mainBody = `int n = §§Integer.parseInt(br.readLine().trim())§§;
-        ${printCall(`sol.${sp.fn}(n)`, sp.ret)}`;
+    mainBody = `int n = §§sc.nextInt()§§;
+        ${printCall(call('n'), sp.ret)}`;
   } else if (k === 'two_int') {
-    mainBody = `String[] p = §§br.readLine().trim().split("\\\\s+")§§;
-        int m = Integer.parseInt(p[0]), n = Integer.parseInt(p[1]);
-        ${printCall(`sol.${sp.fn}(m, n)`, sp.ret)}`;
+    mainBody = `int m = §§sc.nextInt()§§, n = §§sc.nextInt()§§;
+        ${printCall(call('m, n'), sp.ret)}`;
   } else if (k === 'intervals') {
-    mainBody = `int n = Integer.parseInt(br.readLine().trim());
+    mainBody = `int n = sc.nextInt();
         int[][] intervals = new int[n][2];
-        for (int i = 0; i < n; i++) intervals[i] = §§readIntArr(br, 2)§§;
-        ${printCall(`sol.${sp.fn}(intervals)`, sp.ret)}`;
-    addHelper('readIntArr');
+        for (int i = 0; i < n; i++) { intervals[i][0] = §§sc.nextInt()§§; intervals[i][1] = sc.nextInt(); }
+        ${printCall(call('intervals'), sp.ret)}`;
   } else if (k === 'mat_int') {
-    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
-        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
+    mainBody = `int m = sc.nextInt(), n = sc.nextInt();
         int[][] mat = new int[m][n];
-        for (int i = 0; i < m; i++) mat[i] = §§readIntArr(br, n)§§;
-        ${printCall(`sol.${sp.fn}(mat)`, sp.ret)}`;
-    addHelper('readIntArr');
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) mat[i][j] = §§sc.nextInt()§§;
+        ${printCall(call('mat'), sp.ret)}`;
   } else if (k === 'mat_int_t') {
-    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
-        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]), target = §§Integer.parseInt(first[2])§§;
+    mainBody = `int m = sc.nextInt(), n = sc.nextInt(), target = §§sc.nextInt()§§;
         int[][] mat = new int[m][n];
-        for (int i = 0; i < m; i++) mat[i] = §§readIntArr(br, n)§§;
-        ${printCall(`sol.${sp.fn}(mat, target)`, sp.ret)}`;
-    addHelper('readIntArr');
+        for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) mat[i][j] = §§sc.nextInt()§§;
+        ${printCall(call('mat, target'), sp.ret)}`;
   } else if (k === 'mat_char') {
-    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
-        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
+    mainBody = `int m = sc.nextInt(), n = sc.nextInt();
         char[][] grid = new char[m][n];
-        for (int i = 0; i < m; i++) grid[i] = §§br.readLine().trim().toCharArray()§§;
-        ${printCall(`sol.${sp.fn}(grid)`, sp.ret)}`;
+        for (int i = 0; i < m; i++) grid[i] = §§sc.next().toCharArray()§§;
+        ${printCall(call('grid'), sp.ret)}`;
   } else if (k === 'mat_char_w') {
-    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
-        int m = Integer.parseInt(first[0]), n = Integer.parseInt(first[1]);
-        String word = §§br.readLine().trim()§§;
+    mainBody = `int m = sc.nextInt(), n = sc.nextInt();
+        String word = §§sc.next()§§;
         char[][] board = new char[m][n];
-        for (int i = 0; i < m; i++) board[i] = §§br.readLine().trim().toCharArray()§§;
-        ${printCall(`sol.${sp.fn}(board, word)`, sp.ret)}`;
+        for (int i = 0; i < m; i++) board[i] = §§sc.next().toCharArray()§§;
+        ${printCall(call('board, word'), sp.ret)}`;
   } else if (k === 'course') {
-    mainBody = `String[] first = br.readLine().trim().split("\\\\s+");
-        int n = Integer.parseInt(first[0]), m = Integer.parseInt(first[1]);
+    mainBody = `int n = sc.nextInt(), m = sc.nextInt();
         int[][] pre = new int[m][2];
-        for (int i = 0; i < m; i++) pre[i] = §§readIntArr(br, 2)§§;
-        ${printCall(`sol.${sp.fn}(n, pre)`, sp.ret)}`;
-    addHelper('readIntArr');
+        for (int i = 0; i < m; i++) { pre[i][0] = §§sc.nextInt()§§; pre[i][1] = sc.nextInt(); }
+        ${printCall(call('n, pre'), sp.ret)}`;
   } else if (k === 'list1') {
-    mainBody = `ListNode head = §§buildList(br.readLine())§§;
-        ${printCall(`sol.${sp.fn}(head)`, sp.ret)}`;
-    addHelper('ListNode'); addHelper('buildList');
+    mainBody = `ListNode d = new ListNode(0), p = d;
+        while (§§sc.hasNextInt()§§) { p.next = new ListNode(sc.nextInt()); p = p.next; }
+        ${printCall(call('d.next'), sp.ret)}`;
+    addHelper('ListNode');
   } else if (k === 'list1_k') {
-    mainBody = `int k = Integer.parseInt(br.readLine().trim());
-        ListNode head = §§buildList(br.readLine())§§;
-        ${printCall(`sol.${sp.fn}(head, k)`, sp.ret)}`;
-    addHelper('ListNode'); addHelper('buildList');
+    mainBody = `int k = sc.nextInt();
+        ListNode d = new ListNode(0), p = d;
+        while (§§sc.hasNextInt()§§) { p.next = new ListNode(sc.nextInt()); p = p.next; }
+        ${printCall(call('d.next, k'), sp.ret)}`;
+    addHelper('ListNode');
   } else if (k === 'list2') {
-    mainBody = `ListNode l1 = §§buildList(br.readLine())§§;
-        ListNode l2 = §§buildList(br.readLine())§§;
-        ${printCall(`sol.${sp.fn}(l1, l2)`, sp.ret)}`;
+    mainBody = `ListNode l1 = §§buildList(sc.nextLine())§§;
+        ListNode l2 = §§buildList(sc.nextLine())§§;
+        ${printCall(call('l1, l2'), sp.ret)}`;
     addHelper('ListNode'); addHelper('buildList');
   } else if (k === 'list_k') {
-    mainBody = `int k = Integer.parseInt(br.readLine().trim());
+    mainBody = `int k = Integer.parseInt(sc.nextLine().trim());
         ListNode[] lists = new ListNode[k];
-        for (int i = 0; i < k; i++) lists[i] = §§buildList(br.readLine())§§;
-        ${printCall(`sol.${sp.fn}(lists)`, sp.ret)}`;
+        for (int i = 0; i < k; i++) lists[i] = §§buildList(sc.nextLine())§§;
+        ${printCall(call('lists'), sp.ret)}`;
     addHelper('ListNode'); addHelper('buildList');
   } else if (k === 'list_cycle') {
-    mainBody = `int pos = Integer.parseInt(br.readLine().trim());
-        ListNode head = §§buildList(br.readLine())§§;
-        if (pos >= 0 && head != null) {
-            ListNode tail = head, entry = null;
-            for (int idx = 0; tail.next != null; idx++, tail = tail.next) {
-                if (idx == pos) entry = tail;
-            }
-            if (entry == null && pos == 0) entry = head;
-            §§tail.next = entry§§;
+    mainBody = `int pos = sc.nextInt();
+        ListNode d = new ListNode(0), p = d, entry = null;
+        for (int i = 0; §§sc.hasNextInt()§§; i++) {
+            p.next = new ListNode(sc.nextInt()); p = p.next;
+            if (i == pos) entry = p;
         }
-        ${printCall(`sol.${sp.fn}(head)`, sp.ret)}`;
-    addHelper('ListNode'); addHelper('buildList');
+        if (pos >= 0) §§p.next = entry§§;
+        ${printCall(call('d.next'), sp.ret)}`;
+    addHelper('ListNode');
   } else if (k === 'list_inter') {
-    mainBody = `ListNode headA = buildList(br.readLine());
-        ListNode headB = buildList(br.readLine());
-        ListNode common = §§buildList(br.readLine())§§;
-        headA = appendTail(headA, common);
-        headB = §§appendTail(headB, common)§§;
-        ListNode res = sol.getIntersectionNode(headA, headB);
-        System.out.println(res == null ? "null" : res.val);`;
-    addHelper('ListNode'); addHelper('buildList'); addHelper('appendTail');
+    mainBody = `ListNode a = buildList(sc.nextLine()), b = buildList(sc.nextLine()), c = §§buildList(sc.nextLine())§§;
+        a = link(a, c); b = §§link(b, c)§§;
+        ListNode r = new Main().getIntersectionNode(a, b);
+        System.out.println(r == null ? "null" : r.val);`;
+    addHelper('ListNode'); addHelper('buildList'); addHelper('link');
   } else if (k === 'list_random') {
-    mainBody = `int n = Integer.parseInt(br.readLine().trim());
-        Node[] nodes = new Node[n];
-        int[] rIdx = new int[n];
+    mainBody = `int n = sc.nextInt();
+        Node[] a = new Node[n]; int[] ri = new int[n];
+        for (int i = 0; i < n; i++) { a[i] = §§new Node(sc.nextInt())§§; ri[i] = sc.nextInt(); }
         for (int i = 0; i < n; i++) {
-            String[] p = br.readLine().trim().split("\\\\s+");
-            nodes[i] = §§new Node(Integer.parseInt(p[0]))§§;
-            rIdx[i] = Integer.parseInt(p[1]);
+            if (i + 1 < n) a[i].next = a[i + 1];
+            if (ri[i] >= 0) §§a[i].random = a[ri[i]]§§;
         }
-        for (int i = 0; i < n; i++) {
-            if (i + 1 < n) nodes[i].next = nodes[i + 1];
-            if (rIdx[i] >= 0) §§nodes[i].random = nodes[rIdx[i]]§§;
-        }
-        Node copy = sol.copyRandomList(n == 0 ? null : nodes[0]);
-        StringBuilder sb = new StringBuilder();
-        for (Node cur = copy; cur != null; cur = cur.next) {
-            if (sb.length() > 0) sb.append(' ');
-            sb.append(cur.val).append(':').append(cur.random == null ? "null" : cur.random.val);
-        }
-        System.out.println(sb);`;
+        for (Node c = new Main().copyRandomList(n == 0 ? null : a[0]); c != null; c = c.next)
+            System.out.print(c.val + ":" + (c.random == null ? "null" : c.random.val) + " ");`;
     addHelper('RandomNode');
   } else if (k === 'tree') {
-    mainBody = `TreeNode root = §§buildTree(br.readLine())§§;
-        ${printCall(`sol.${sp.fn}(root)`, sp.ret)}`;
+    mainBody = `TreeNode root = §§buildTree(sc.nextLine())§§;
+        ${printCall(call('root'), sp.ret)}`;
     addHelper('TreeNode'); addHelper('buildTree');
   } else if (k === 'tree_k') {
-    mainBody = `int k = Integer.parseInt(br.readLine().trim());
-        TreeNode root = §§buildTree(br.readLine())§§;
-        ${printCall(`sol.${sp.fn}(root, k)`, sp.ret)}`;
+    mainBody = `int k = Integer.parseInt(sc.nextLine().trim());
+        TreeNode root = §§buildTree(sc.nextLine())§§;
+        ${printCall(call('root, k'), sp.ret)}`;
     addHelper('TreeNode'); addHelper('buildTree');
   } else if (k === 'tree_pq') {
-    mainBody = `String[] pq = br.readLine().trim().split("\\\\s+");
-        int pVal = Integer.parseInt(pq[0]), qVal = Integer.parseInt(pq[1]);
-        TreeNode root = §§buildTree(br.readLine())§§;
-        TreeNode pNode = findNode(root, pVal), qNode = §§findNode(root, qVal)§§;
-        TreeNode lca = sol.lowestCommonAncestor(root, pNode, qNode);
-        System.out.println(lca == null ? "null" : lca.val);`;
-    addHelper('TreeNode'); addHelper('buildTree'); addHelper('findNode');
+    mainBody = `String[] pq = sc.nextLine().trim().split(" ");
+        TreeNode root = §§buildTree(sc.nextLine())§§;
+        TreeNode p = find(root, Integer.parseInt(pq[0])), q = §§find(root, Integer.parseInt(pq[1]))§§;
+        System.out.println(new Main().lowestCommonAncestor(root, p, q).val);`;
+    addHelper('TreeNode'); addHelper('buildTree'); addHelper('find');
   } else if (k === 'design_lru') {
-    mainBody = `int cap = Integer.parseInt(br.readLine().trim());
-        LRUCache lru = §§new LRUCache(cap)§§;
-        String line;
-        while ((line = br.readLine()) != null) {
-            line = line.trim();
-            if (line.isEmpty()) continue;
-            String[] p = line.split("\\\\s+");
-            if (p[0].equals("put")) §§lru.put(Integer.parseInt(p[1]), Integer.parseInt(p[2]))§§;
-            else if (p[0].equals("get")) System.out.println(§§lru.get(Integer.parseInt(p[1]))§§);
+    mainBody = `LRUCache lru = §§new LRUCache(sc.nextInt())§§;
+        while (sc.hasNext()) {
+            String op = sc.next();
+            if (op.equals("put")) §§lru.put(sc.nextInt(), sc.nextInt())§§;
+            else System.out.println(§§lru.get(sc.nextInt())§§);
         }`;
   } else if (k === 'design_minstack') {
     mainBody = `MinStack stk = §§new MinStack()§§;
-        String line;
-        while ((line = br.readLine()) != null) {
-            line = line.trim();
-            if (line.isEmpty()) continue;
-            String[] p = line.split("\\\\s+");
-            if (p[0].equals("push")) §§stk.push(Integer.parseInt(p[1]))§§;
-            else if (p[0].equals("pop")) stk.pop();
-            else if (p[0].equals("top")) System.out.println(stk.top());
-            else if (p[0].equals("getMin")) System.out.println(§§stk.getMin()§§);
+        while (sc.hasNext()) {
+            String op = sc.next();
+            if (op.equals("push")) §§stk.push(sc.nextInt())§§;
+            else if (op.equals("pop")) stk.pop();
+            else if (op.equals("top")) System.out.println(stk.top());
+            else System.out.println(§§stk.getMin()§§);
         }`;
   } else if (k === 'design_median') {
     mainBody = `MedianFinder mf = §§new MedianFinder()§§;
-        String line;
-        while ((line = br.readLine()) != null) {
-            line = line.trim();
-            if (line.isEmpty()) continue;
-            String[] p = line.split("\\\\s+");
-            if (p[0].equals("add")) §§mf.addNum(Integer.parseInt(p[1]))§§;
-            else if (p[0].equals("median")) System.out.println(§§mf.findMedian()§§);
+        while (sc.hasNext()) {
+            if (sc.next().equals("add")) §§mf.addNum(sc.nextInt())§§;
+            else System.out.println(§§mf.findMedian()§§);
         }`;
   } else if (k === 'design_trie') {
     mainBody = `Trie trie = §§new Trie()§§;
-        String line;
-        while ((line = br.readLine()) != null) {
-            line = line.trim();
-            if (line.isEmpty()) continue;
-            String[] p = line.split("\\\\s+");
-            if (p[0].equals("insert")) §§trie.insert(p[1])§§;
-            else if (p[0].equals("search")) System.out.println(§§trie.search(p[1])§§);
-            else if (p[0].equals("startsWith")) System.out.println(trie.startsWith(p[1]));
+        while (sc.hasNext()) {
+            String op = sc.next(), w = sc.next();
+            if (op.equals("insert")) §§trie.insert(w)§§;
+            else if (op.equals("search")) System.out.println(§§trie.search(w)§§);
+            else System.out.println(trie.startsWith(w));
         }`;
   }
 
-  if (sp.ret === 'arr' || sp.ret === 'arr_sorted' || sp.ret === 'void_arr' || sp.ret === 'mat' || sp.ret === 'void_mat') addHelper('printArr');
-  if (sp.ret === 'list') { addHelper('ListNode'); addHelper('printList'); }
   if (sp.ret === 'tree') { addHelper('TreeNode'); addHelper('printTree'); }
-  if (sp.ret === 'tree_right') { addHelper('TreeNode'); addHelper('printRightChain'); }
+  if (sp.ret === 'tree_right') addHelper('TreeNode');
 
   const helperCodeMap = {
-    ListNode: `static class ListNode {\n    int val; ListNode next;\n    ListNode(int v) { this.val = v; }\n    ListNode(int v, ListNode n) { this.val = v; this.next = n; }\n}`,
-    TreeNode: `static class TreeNode {\n    int val; TreeNode left, right;\n    TreeNode(int v) { this.val = v; }\n}`,
-    RandomNode: `static class Node {\n    int val; Node next, random;\n    Node(int v) { this.val = v; }\n}`,
-    readIntArr: `static int[] readIntArr(BufferedReader br, int n) throws Exception {\n    int[] a = new int[n];\n    if (n == 0) return a;\n    String[] p = br.readLine().trim().split("\\\\s+");\n    for (int i = 0; i < n; i++) a[i] = Integer.parseInt(p[i]);\n    return a;\n}`,
-    printArr: `static void printArr(int[] a) {\n    StringBuilder sb = new StringBuilder();\n    for (int i = 0; i < a.length; i++) {\n        if (i > 0) sb.append(' ');\n        sb.append(a[i]);\n    }\n    System.out.println(sb);\n}`,
-    buildList: `static ListNode buildList(String line) {\n    if (line == null || line.trim().isEmpty()) return null;\n    ListNode dummy = new ListNode(0), p = dummy;\n    for (String s : line.trim().split("\\\\s+")) {\n        p.next = new ListNode(Integer.parseInt(s));\n        p = p.next;\n    }\n    return dummy.next;\n}`,
-    appendTail: `static ListNode appendTail(ListNode h, ListNode tail) {\n    if (h == null) return tail;\n    ListNode p = h;\n    while (p.next != null) p = p.next;\n    p.next = tail;\n    return h;\n}`,
-    printList: `static void printList(ListNode head) {\n    StringBuilder sb = new StringBuilder();\n    for (ListNode p = head; p != null; p = p.next) {\n        if (sb.length() > 0) sb.append(' ');\n        sb.append(p.val);\n    }\n    System.out.println(sb);\n}`,
-    buildTree: `static TreeNode buildTree(String line) {\n    if (line == null || line.trim().isEmpty()) return null;\n    String[] a = line.trim().split("\\\\s+");\n    if (a[0].equals("null")) return null;\n    TreeNode root = new TreeNode(Integer.parseInt(a[0]));\n    Queue<TreeNode> q = new ArrayDeque<>();\n    q.offer(root);\n    int i = 1;\n    while (!q.isEmpty() && i < a.length) {\n        TreeNode cur = q.poll();\n        if (i < a.length && !a[i].equals("null")) {\n            cur.left = new TreeNode(Integer.parseInt(a[i]));\n            q.offer(cur.left);\n        }\n        i++;\n        if (i < a.length && !a[i].equals("null")) {\n            cur.right = new TreeNode(Integer.parseInt(a[i]));\n            q.offer(cur.right);\n        }\n        i++;\n    }\n    return root;\n}`,
-    findNode: `static TreeNode findNode(TreeNode root, int val) {\n    if (root == null || root.val == val) return root;\n    TreeNode l = findNode(root.left, val);\n    return l != null ? l : findNode(root.right, val);\n}`,
-    printTree: `static void printTree(TreeNode root) {\n    if (root == null) { System.out.println(); return; }\n    Queue<TreeNode> q = new ArrayDeque<>();\n    q.offer(root);\n    StringBuilder sb = new StringBuilder();\n    while (!q.isEmpty()) {\n        TreeNode cur = q.poll();\n        if (sb.length() > 0) sb.append(' ');\n        sb.append(cur.val);\n        if (cur.left != null) q.offer(cur.left);\n        if (cur.right != null) q.offer(cur.right);\n    }\n    System.out.println(sb);\n}`,
-    printRightChain: `static void printRightChain(TreeNode root) {\n    StringBuilder sb = new StringBuilder();\n    for (TreeNode p = root; p != null; p = p.right) {\n        if (sb.length() > 0) sb.append(' ');\n        sb.append(p.val);\n    }\n    System.out.println(sb);\n}`
+    ListNode: `static class ListNode { int val; ListNode next; ListNode(int v) { val = v; } ListNode(int v, ListNode n) { val = v; next = n; } }`,
+    TreeNode: `static class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }`,
+    RandomNode: `static class Node { int val; Node next, random; Node(int v) { val = v; } }`,
+    buildList: `static ListNode buildList(String s) {\n    ListNode d = new ListNode(0), p = d;\n    for (String x : s.trim().split(" ")) if (!x.isEmpty()) { p.next = new ListNode(Integer.parseInt(x)); p = p.next; }\n    return d.next;\n}`,
+    link: `static ListNode link(ListNode h, ListNode t) {\n    if (h == null) return t;\n    ListNode p = h; while (p.next != null) p = p.next; p.next = t; return h;\n}`,
+    buildTree: `static TreeNode buildTree(String s) {\n    String[] a = s.trim().split(" ");\n    if (a.length == 0 || a[0].isEmpty() || a[0].equals("null")) return null;\n    TreeNode root = new TreeNode(Integer.parseInt(a[0]));\n    Queue<TreeNode> q = new ArrayDeque<>(); q.offer(root);\n    for (int i = 1; i < a.length && !q.isEmpty(); ) {\n        TreeNode c = q.poll();\n        if (!a[i].equals("null")) { c.left = new TreeNode(Integer.parseInt(a[i])); q.offer(c.left); }\n        if (++i < a.length && !a[i].equals("null")) { c.right = new TreeNode(Integer.parseInt(a[i])); q.offer(c.right); }\n        i++;\n    }\n    return root;\n}`,
+    find: `static TreeNode find(TreeNode r, int v) { if (r == null || r.val == v) return r; TreeNode l = find(r.left, v); return l != null ? l : find(r.right, v); }`,
+    printTree: `static void printTree(TreeNode root) {\n    if (root == null) return;\n    Queue<TreeNode> q = new ArrayDeque<>(); q.offer(root);\n    while (!q.isEmpty()) {\n        TreeNode c = q.poll(); System.out.print(c.val + " ");\n        if (c.left != null) q.offer(c.left); if (c.right != null) q.offer(c.right);\n    }\n}`
   };
 
-  const helperBlocks = helpers.map(h => indentBlock(helperCodeMap[h], 4)).join('\n\n');
-  const solInst = isClassCore ? '' : '        Main sol = new Main();\n';
+  const helperBlocks = helpers.map(h => indentBlock(helperCodeMap[h], 4)).join('\n');
   const coreBlock = isClassCore
     ? indentBlock('static ' + coreClean.trim(), 4)
     : indentBlock(coreClean.trim(), 4);
 
-  return `import java.io.*;
-import java.util.*;
+  return `import java.util.*;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-${solInst}        ${mainBody}
+${helperBlocks ? helperBlocks + '\n\n' : ''}    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ${mainBody}
     }
-${helperBlocks ? '\n' + helperBlocks + '\n' : ''}
-    // ===== 核心题解代码 =====
+
+    // ===== 核心题解 =====
 ${coreBlock}
 }`;
 }
+
 
 // ==================== 16大模板场景示例 & 全部100题完整题面/示例/力扣原题链接 ====================
 const TPL_DEMOS = {
@@ -4511,10 +4421,10 @@ function renderCloze() {
         <div class="grid grid-cols-1 ${state.acmBlindShowAns ? 'lg:grid-cols-2' : ''} gap-3">
           <div class="space-y-1.5 min-w-0">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-[var(--muted-foreground)]">从零手撕完整 Main.java（含 import + main 读入 + 建结构 + 核心算法 + 输出）：</span>
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">极简 Scanner 版 Main.java 手撕（Tab 缩进，10 行搞定输入输出）：</span>
               <button id="btnInsertAcmStarter" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">⚡ 填个 Main 空壳</button>
             </div>
-            <textarea id="acmBlindEditor" rows="18" placeholder="import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        // 对照上面的样例输入，自己写 BufferedReader 读入 + 调解法 + 打印输出...\n    }\n}" class="w-full code-box p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]">${escHtml(state.acmBlindCode)}</textarea>
+            <textarea id="acmBlindEditor" rows="18" placeholder="import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // 对照上面样例输入，用 sc.nextInt() 读入 + 调解法 + 打印...\n    }\n}" class="w-full code-box p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[var(--primary)]">${escHtml(state.acmBlindCode)}</textarea>
           </div>
           ${state.acmBlindShowAns ? `
             <div class="space-y-1.5 min-w-0">
@@ -5094,7 +5004,7 @@ function bindViewEvents() {
   const btnStarter = document.getElementById('btnInsertAcmStarter');
   if (btnStarter) btnStarter.onclick = () => {
     if (state.acmBlindCode.trim() && !confirm('当前编辑器已有代码，确定用 Main 空壳覆盖吗？')) return;
-    state.acmBlindCode = `import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        \n    }\n}`;
+    state.acmBlindCode = `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        \n    }\n}`;
     render();
   };
   const btnAcmBlindAns = document.getElementById('btnToggleAcmBlindAns');
