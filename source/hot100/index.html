@@ -3869,6 +3869,7 @@ const state = {
   reflexPicked: null,
   reflexOptions: [],
   reflexStartTs: Date.now(),
+  reflexElapsedSec: '0.0',
   // cloze state
   clozeMode: 'cloze', // 'cloze' | 'blind' | 'acm' | 'full'
   clozePeekHint: false,
@@ -3991,16 +3992,16 @@ function lcLink(p) {
   return `<a href="https://leetcode.cn/problems/${doc.slug}/" target="_blank" rel="noopener noreferrer" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--primary)] hover:opacity-80 no-underline">力扣原题 ↗</a>`;
 }
 
-function renderDocBox(p) {
+function renderDocBox(p, hideExample) {
   const doc = getDoc(p);
   return `
     <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-bold text-[var(--primary)]">📋 题目描述与示例</span>
+        <span class="text-xs font-bold text-[var(--primary)]">📋 ${hideExample ? '题目描述' : '题目描述与示例'}</span>
         ${lcLink(p)}
       </div>
       <p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)] m-0">${escHtml(doc.detail)}</p>
-      ${doc.ex ? `<pre class="code-box text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] whitespace-pre-wrap text-[var(--muted-foreground)] m-0">${escHtml(doc.ex)}</pre>` : ""}
+      ${(!hideExample && doc.ex) ? `<pre class="code-box text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] whitespace-pre-wrap text-[var(--muted-foreground)] m-0">${escHtml(doc.ex)}</pre>` : ""}
     </div>
   `;
 }
@@ -4051,6 +4052,14 @@ function buildReflexOptions(correctTplId) {
   return opts;
 }
 
+function flipReflexCard(pickedTplId) {
+  if (state.reflexFlipped) return;
+  if (pickedTplId !== undefined) state.reflexPicked = pickedTplId;
+  state.reflexElapsedSec = ((Date.now() - state.reflexStartTs) / 1000).toFixed(1);
+  state.reflexFlipped = true;
+  render();
+}
+
 function loadCard(id, targetTab) {
   state.currentId = id;
   state.reflexFlipped = false;
@@ -4058,7 +4067,8 @@ function loadCard(id, targetTab) {
   state.reflexPicked = null;
   state.reflexOptions = buildReflexOptions(PROB_MAP[id].tpl);
   state.reflexStartTs = Date.now();
-  state.clozePeekHint = false;
+  state.reflexElapsedSec = '0.0';
+  state.clozePeekHint = (state.clozeMode === 'full');
   state.clozeValues = {};
   state.clozeChecked = false;
   state.blindCode = '';
@@ -4073,6 +4083,11 @@ function loadCard(id, targetTab) {
 
 function nextReflexCard() {
   const pool = getReflexPool();
+  if (!pool.length) {
+    state.tab = 'reflex';
+    render();
+    return;
+  }
   const next = pickSmartProblem(pool, state.currentId);
   loadCard(next.id, 'reflex');
 }
@@ -4138,21 +4153,21 @@ function renderReflex() {
 
   const letters = ['A', 'B', 'C', 'D'];
   const optionsHtml = state.reflexOptions.map((opt, idx) => {
-    let cls = 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]';
+    let cls = 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer';
     let badge = '';
     if (state.reflexFlipped) {
       if (opt.id === p.tpl) {
-        cls = 'st-green font-semibold';
+        cls = 'st-green font-semibold cursor-default';
         badge = ' ✓ 正解';
       } else if (state.reflexPicked === opt.id) {
-        cls = 'st-red';
+        cls = 'st-red cursor-default';
         badge = ' ✗ 选错了';
       } else {
-        cls = 'border-[var(--card-border)] bg-[var(--background)] opacity-55';
+        cls = 'border-[var(--card-border)] bg-[var(--background)] opacity-55 cursor-default';
       }
     }
     return `
-      <button data-opt="${opt.id}" class="reflex-opt text-left px-3 py-2.5 rounded-lg border text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-between gap-2 ${cls}">
+      <button data-opt="${opt.id}" ${state.reflexFlipped ? 'disabled' : ''} class="reflex-opt text-left px-3 py-2.5 rounded-lg border text-xs sm:text-sm transition-all flex items-center justify-between gap-2 ${cls}">
         <span><span class="font-mono font-bold mr-1.5 opacity-70">${letters[idx]}.</span>${escHtml(opt.name)}</span>
         <span class="text-xs shrink-0">${badge}</span>
       </button>
@@ -4218,6 +4233,25 @@ function renderReflex() {
     </div>
   `;
 
+  const timerDisplay = state.reflexFlipped
+    ? state.reflexElapsedSec
+    : ((Date.now() - state.reflexStartTs) / 1000).toFixed(1);
+
+  const emptyPoolHtml = `
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3">
+      <div class="text-2xl">🎉</div>
+      <h2 class="text-base font-bold">当前筛选卡池已清空（0 题）！</h2>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        ${state.reflexScope === 'RED' ? '你目前还没有标红 🔴 或标黄 🟡 的错题。先去刷题筛出不会的题，或切换其他卡池继续！' : '这个分组里的题你已经全部秒杀 🟢 了，切换其他卡池继续冲刺吧！'}
+      </p>
+      <div class="flex items-center justify-center gap-2 flex-wrap pt-1">
+        <button data-scope="TOP20" class="scope-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">★★ 刷绝命20题</button>
+        <button data-scope="TODO" class="scope-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">刷所有未秒杀</button>
+        <button data-scope="ALL" class="scope-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">全100题随机复习</button>
+      </div>
+    </section>
+  `;
+
   return `
     <div class="space-y-3">
       ${redBanner}
@@ -4233,6 +4267,7 @@ function renderReflex() {
         <div class="text-xs text-[var(--muted-foreground)]">当前卡池剩余 <span class="font-mono font-bold text-[var(--foreground)]">${pool.length}</span> 题</div>
       </div>
 
+      ${pool.length === 0 ? emptyPoolHtml : `
       <!-- Flashcard -->
       <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4243,14 +4278,14 @@ function renderReflex() {
             ${statusBadge(st)}
           </div>
           <div class="flex items-center gap-2">
-            <span id="reflexTimer" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">0.0s</span>
+            <span id="reflexTimer" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]" title="本题思考用时">${timerDisplay}s</span>
             <button id="btnSkipReflex" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">换一题 ⏭</button>
           </div>
         </div>
 
         <div class="space-y-2.5">
           <h2 class="text-lg sm:text-xl font-bold">${escHtml(p.title)}</h2>
-          ${renderDocBox(p)}
+          ${renderDocBox(p, false)}
         </div>
 
         <div class="space-y-2">
@@ -4262,6 +4297,7 @@ function renderReflex() {
 
         ${answerHtml}
       </section>
+      `}
     </div>
   `;
 }
@@ -4413,7 +4449,7 @@ function renderCloze() {
         if (normalizeJava(state.acmValues[i]) === normalizeJava(ans)) okCnt++;
       });
       acmScoreHtml = okCnt === acmBlanks.length
-        ? `<div class="p-3 rounded-lg st-green text-xs font-semibold">🔥 全对 (${okCnt}/${acmBlanks.length})！这道题的 ACM 输入解析与输出你已经完全拿捏，可以切「✍️ ACM 从零纯盲打」实战检验！</div>`
+        ? `<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg st-green text-xs"><span class="font-semibold">🔥 全对 (${okCnt}/${acmBlanks.length})！这道题的 ACM 输入解析与输出你已经完全拿捏，可以切「✍️ ACM 从零纯盲打」实战检验！</span><button id="btnGreenAndNext" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">标为秒杀 🟢 并刷下一题</button></div>`
         : `<div class="p-3 rounded-lg st-red text-xs">对了 <b>${okCnt}/${acmBlanks.length}</b> 个空（红框点 👁 可偷看，或点「全部填入」记一遍再清空重写）</div>`;
     }
 
@@ -4494,10 +4530,6 @@ function renderCloze() {
     `;
   }
 
-  const idx = PROBLEMS.findIndex(x => x.id === p.id);
-  const prevP = PROBLEMS[(idx - 1 + PROBLEMS.length) % PROBLEMS.length];
-  const nextP = PROBLEMS[(idx + 1) % PROBLEMS.length];
-
   return `
     <div class="space-y-3">
       <!-- Top Selector Bar -->
@@ -4507,7 +4539,8 @@ function renderCloze() {
           <select id="probSelect" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] min-w-0 max-w-full flex-1 sm:max-w-sm">
             ${PROBLEMS.map(x => {
               const mark = state.mastery[x.id] === 'green' ? '🟢' : (state.mastery[x.id] === 'yellow' ? '🟡' : (state.mastery[x.id] === 'red' ? '🔴' : '⚪'));
-              return `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${mark} [${x.tier}] #${x.id} ${escHtml(x.title)}</option>`;
+              const star = TOP20_IDS.has(x.id) ? '★★' : '';
+              return `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${mark} ${star}[${x.tier}] #${x.id} ${escHtml(x.title)}</option>`;
             }).join('')}
           </select>
           <button id="btnNextProb" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer shrink-0">下题 →</button>
@@ -4537,22 +4570,22 @@ function renderCloze() {
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button data-mark="red" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'red' ? 'st-red font-bold' : 'st-none'}">🔴</button>
-            <button data-mark="yellow" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'yellow' ? 'st-yellow font-bold' : 'st-none'}">🟡</button>
-            <button data-mark="green" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'green' ? 'st-green font-bold' : 'st-none'}">🟢</button>
+            <button data-mark="red" title="标为不会 (红)" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'red' ? 'st-red font-bold' : 'st-none'}">🔴</button>
+            <button data-mark="yellow" title="标为模糊 (黄)" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'yellow' ? 'st-yellow font-bold' : 'st-none'}">🟡</button>
+            <button data-mark="green" title="标为秒杀 (绿)" class="mark-btn text-xs px-2.5 py-1 rounded-lg cursor-pointer ${st === 'green' ? 'st-green font-bold' : 'st-none'}">🟢</button>
           </div>
         </div>
 
-        <!-- 完整题目描述 & 示例（直接看题再手撕） -->
-        ${renderDocBox(p)}
+        <!-- 完整题目描述 & 示例（ACM模式下方自带stdin/stdout样例，此处仅展示题面防重复） -->
+        ${renderDocBox(p, state.clozeMode === 'acm')}
 
         <!-- Collapsible Hint / Mantra -->
         <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] overflow-hidden">
           <button id="toggleHint" class="w-full px-3.5 py-2 text-left text-xs font-semibold flex items-center justify-between cursor-pointer hover:bg-[var(--secondary)]">
-            <span>💡 ${state.clozePeekHint || state.clozeMode === 'full' ? '隐藏' : '偷看'}邪修口诀 / 变异点 / 避坑 / 面试话术</span>
-            <span>${state.clozePeekHint || state.clozeMode === 'full' ? '▲' : '▼'}</span>
+            <span>💡 ${state.clozePeekHint ? '隐藏' : '偷看'}邪修口诀 / 变异点 / 避坑 / 面试话术</span>
+            <span>${state.clozePeekHint ? '▲' : '▼'}</span>
           </button>
-          ${(state.clozePeekHint || state.clozeMode === 'full') ? `
+          ${state.clozePeekHint ? `
             <div class="px-3.5 pb-3 pt-1.5 border-t border-[var(--card-border)] space-y-1.5 text-xs">
               <div><span class="font-semibold text-[var(--primary)]">⚡ 触发词：</span>${escHtml(p.trigger)}</div>
               <div><span class="font-semibold text-[var(--success)]">🧙‍♂️ 口诀：</span>${escHtml(p.mantra)}</div>
@@ -4652,7 +4685,7 @@ function renderTemplates() {
   `;
 }
 
-function renderGenericSnippet(code, keyPrefix, quizMode) {
+function renderGenericSnippet(code, keyPrefix, quizMode, phText) {
   const parts = code.split(/(§§[\s\S]*?§§)/g);
   let idx = 0;
   const html = parts.map(part => {
@@ -4668,7 +4701,7 @@ function renderGenericSnippet(code, keyPrefix, quizMode) {
         cls += (normalizeJava(val) === normalizeJava(ans)) ? ' cloze-ok' : ' cloze-err';
       }
       const chW = Math.max(12, Math.min(44, ans.length + 2));
-      return `<span class="inline-flex items-center gap-0.5 align-baseline"><input type="text" data-akey="${k}" value="${escHtml(val)}" placeholder="填 API" style="width:${chW}ch" class="${cls}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /><button type="button" data-apeek="${k}" data-aans="${escHtml(ans)}" title="偷看这一空" class="api-peek text-xs px-1 rounded text-[var(--muted-foreground)] hover:text-[var(--primary)] cursor-pointer">👁</button></span>`;
+      return `<span class="inline-flex items-center gap-0.5 align-baseline"><input type="text" data-akey="${k}" value="${escHtml(val)}" placeholder="${escHtml(phText || '填空')}" style="width:${chW}ch" class="${cls}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" /><button type="button" data-apeek="${k}" data-aans="${escHtml(ans)}" title="偷看这一空" class="api-peek text-xs px-1 rounded text-[var(--muted-foreground)] hover:text-[var(--primary)] cursor-pointer">👁</button></span>`;
     }
     return escHtml(part);
   }).join('');
@@ -4676,7 +4709,9 @@ function renderGenericSnippet(code, keyPrefix, quizMode) {
 }
 
 function renderApiAcm() {
-  const items = state.apiSubTab === 'api' ? JAVA_API_GROUPS : ACM_TEMPLATES;
+  const isApi = state.apiSubTab === 'api';
+  const items = isApi ? JAVA_API_GROUPS : ACM_TEMPLATES;
+  const phText = isApi ? '填 API' : '填 ACM';
   let scoreHtml = '';
   if (state.apiQuizMode && state.apiChecked) {
     let total = 0, ok = 0;
@@ -4696,12 +4731,12 @@ function renderApiAcm() {
       <!-- Sub-tab & Quiz Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button data-asub="api" class="asub-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer ${state.apiSubTab === 'api' ? 'tab-active' : 'tab-idle'}">🧰 手撕必会 Java API (6组)</button>
-          <button data-asub="acm" class="asub-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer ${state.apiSubTab === 'acm' ? 'tab-active' : 'tab-idle'}">⌨️ ACM 输入输出 / 建链表 / 建树 (4套)</button>
+          <button data-asub="api" class="asub-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer ${isApi ? 'tab-active' : 'tab-idle'}">🧰 手撕必会 Java API (6组)</button>
+          <button data-asub="acm" class="asub-btn text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer ${!isApi ? 'tab-active' : 'tab-idle'}">⌨️ ACM 输入输出 / 建链表 / 建树 (4套)</button>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="btnToggleApiQuiz" class="text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer ${state.apiQuizMode ? 'tab-active' : 'tab-idle'}">
-            ${state.apiQuizMode ? '📖 切回速查模式' : '🧩 开启 API 挖空测验'}
+            ${state.apiQuizMode ? '📖 切回速查模式' : (isApi ? '🧩 开启 API 挖空测验' : '🧩 开启 ACM 挖空测验')}
           </button>
           ${state.apiQuizMode ? `
             <button id="btnCheckApi" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">✅ 批改</button>
@@ -4725,7 +4760,7 @@ function renderApiAcm() {
               </div>
               <button data-copyapi="${item.id}" class="copy-api text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">📋 复制</button>
             </div>
-            ${renderGenericSnippet(item.code, item.id, state.apiQuizMode)}
+            ${renderGenericSnippet(item.code, item.id, state.apiQuizMode, phText)}
           </section>
         `).join('')}
       </div>
@@ -4733,21 +4768,54 @@ function renderApiAcm() {
   `;
 }
 
-function renderList() {
+function getFilteredList() {
   const q = state.listQuery.trim().toLowerCase();
-  const filtered = PROBLEMS.filter(p => {
+  return PROBLEMS.filter(p => {
     if (state.listTier === 'TOP20') { if (!TOP20_IDS.has(p.id)) return false; }
     else if (state.listTier !== 'ALL' && p.tier !== state.listTier) return false;
     const st = state.mastery[p.id] || 'none';
     if (state.listStatus !== 'ALL' && st !== state.listStatus) return false;
     if (state.listTpl !== 'ALL' && p.tpl !== state.listTpl) return false;
     if (q) {
-      const hay = `#${p.id} ${p.id} ${p.title} ${p.brief} ${p.trigger} ${p.mantra} ${TPL_MAP[p.tpl].name}`.toLowerCase();
+      const hay = `#${p.id} ${p.id} ${p.title} ${p.brief} ${getDoc(p).detail} ${p.trigger} ${p.mantra} ${TPL_MAP[p.tpl].name}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
+}
 
+function renderListItemsHtml(filtered) {
+  if (filtered.length === 0) {
+    return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-xs text-[var(--muted-foreground)]">没有符合条件的题目，换个筛选试试。</div>`;
+  }
+  return filtered.map(p => {
+    const st = state.mastery[p.id];
+    return `
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="min-w-0 space-y-1 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono text-xs font-bold text-[var(--muted-foreground)]">#${p.id}</span>
+            <span class="text-sm font-semibold">${escHtml(p.title)}</span>
+            ${top20Badge(p.id)}
+            ${tierBadge(p.tier)}
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escHtml(TPL_MAP[p.tpl].short)}</span>
+            ${lcLink(p)}
+          </div>
+          <div class="text-xs text-[var(--foreground)] leading-relaxed">📋 ${escHtml(getDoc(p).detail)}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">🧙‍♂️ ${escHtml(p.mantra)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <button data-cycle="${p.id}" class="cycle-st cursor-pointer" title="点击切换掌握状态">${statusBadge(st)}</button>
+          <button data-go-reflex="${p.id}" class="go-reflex text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:bg-[var(--secondary)]">速闪</button>
+          <button data-go-cloze="${p.id}" class="go-cloze text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">手撕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderList() {
+  const filtered = getFilteredList();
   const t0Cnt = PROBLEMS.filter(p => p.tier === 'T0').length;
   const t1Cnt = PROBLEMS.filter(p => p.tier === 'T1').length;
   const t2Cnt = PROBLEMS.filter(p => p.tier === 'T2').length;
@@ -4788,39 +4856,14 @@ function renderList() {
           </div>
         </div>
         <div class="text-xs text-[var(--muted-foreground)] flex items-center justify-between flex-wrap gap-1 pt-1 border-t border-[var(--card-border)]">
-          <span>🔥 邪修急救法则：先只筛 <b>T0 必背 (${t0Cnt}题)</b> 全部打绿，面试存活率立刻飙过 50%+！</span>
-          <span>当前命中 <b class="text-[var(--foreground)] font-mono">${filtered.length}</b> 题</span>
+          <span>🔥 邪修急救法则：先打通 <b>★★ 绝命20题</b>，再清 <b>T0 必背 (${t0Cnt}题)</b>，存活率直冲 64%+！</span>
+          <span>当前命中 <b id="listHitCount" class="text-[var(--foreground)] font-mono">${filtered.length}</b> 题</span>
         </div>
       </div>
 
       <!-- Problem List -->
-      <div class="space-y-2">
-        ${filtered.length === 0 ? `
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-xs text-[var(--muted-foreground)]">没有符合条件的题目，换个筛选试试。</div>
-        ` : filtered.map(p => {
-          const st = state.mastery[p.id];
-          return `
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="min-w-0 space-y-1 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-mono text-xs font-bold text-[var(--muted-foreground)]">#${p.id}</span>
-                  <span class="text-sm font-semibold">${escHtml(p.title)}</span>
-                  ${top20Badge(p.id)}
-                  ${tierBadge(p.tier)}
-                  <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escHtml(TPL_MAP[p.tpl].short)}</span>
-                  ${lcLink(p)}
-                </div>
-                <div class="text-xs text-[var(--foreground)] leading-relaxed">📋 ${escHtml(getDoc(p).detail)}</div>
-                <div class="text-xs text-[var(--muted-foreground)]">🧙‍♂️ ${escHtml(p.mantra)}</div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                <button data-cycle="${p.id}" class="cycle-st cursor-pointer" title="点击切换掌握状态">${statusBadge(st)}</button>
-                <button data-go-reflex="${p.id}" class="go-reflex text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:bg-[var(--secondary)]">速闪</button>
-                <button data-go-cloze="${p.id}" class="go-cloze text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">手撕</button>
-              </div>
-            </div>
-          `;
-        }).join('')}
+      <div id="listContainer" class="space-y-2">
+        ${renderListItemsHtml(filtered)}
       </div>
     </div>
   `;
@@ -4841,7 +4884,7 @@ function render() {
 
 function manageTimer() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
-  if (state.tab === 'reflex' && !state.reflexFlipped) {
+  if (state.tab === 'reflex' && !state.reflexFlipped && getReflexPool().length > 0) {
     timerHandle = setInterval(() => {
       const el = document.getElementById('reflexTimer');
       if (!el) return;
@@ -4849,6 +4892,34 @@ function manageTimer() {
       el.textContent = sec + 's';
     }, 100);
   }
+}
+
+function bindListItemButtons() {
+  document.querySelectorAll('.cycle-st').forEach(btn => {
+    btn.onclick = () => {
+      const id = Number(btn.dataset.cycle);
+      const order = [null, 'red', 'yellow', 'green'];
+      const cur = state.mastery[id] || null;
+      const nxt = order[(order.indexOf(cur) + 1) % order.length];
+      setMastery(id, nxt);
+      if (state.tab === 'list') {
+        const box = document.getElementById('listContainer');
+        const cnt = document.getElementById('listHitCount');
+        const filtered = getFilteredList();
+        if (box) box.innerHTML = renderListItemsHtml(filtered);
+        if (cnt) cnt.textContent = filtered.length;
+        bindListItemButtons();
+      } else {
+        render();
+      }
+    };
+  });
+  document.querySelectorAll('.go-reflex').forEach(btn => {
+    btn.onclick = () => loadCard(Number(btn.dataset.goReflex), 'reflex');
+  });
+  document.querySelectorAll('.go-cloze').forEach(btn => {
+    btn.onclick = () => loadCard(Number(btn.dataset.goCloze), 'cloze');
+  });
 }
 
 // ==================== 事件绑定 ====================
@@ -4861,15 +4932,10 @@ function bindViewEvents() {
     };
   });
   document.querySelectorAll('.reflex-opt').forEach(btn => {
-    btn.onclick = () => {
-      if (state.reflexFlipped) return;
-      state.reflexPicked = btn.dataset.opt;
-      state.reflexFlipped = true;
-      render();
-    };
+    btn.onclick = () => flipReflexCard(btn.dataset.opt);
   });
   const btnRev = document.getElementById('btnRevealReflex');
-  if (btnRev) btnRev.onclick = () => { state.reflexFlipped = true; render(); };
+  if (btnRev) btnRev.onclick = () => flipReflexCard();
   const btnSkip = document.getElementById('btnSkipReflex');
   if (btnSkip) btnSkip.onclick = () => nextReflexCard();
   document.querySelectorAll('.rate-btn').forEach(btn => {
@@ -4904,7 +4970,11 @@ function bindViewEvents() {
     loadCard(PROBLEMS[(idx + 1) % PROBLEMS.length].id, 'cloze');
   };
   document.querySelectorAll('.cmode-btn').forEach(btn => {
-    btn.onclick = () => { state.clozeMode = btn.dataset.cmode; render(); };
+    btn.onclick = () => {
+      state.clozeMode = btn.dataset.cmode;
+      if (state.clozeMode === 'full') state.clozePeekHint = true;
+      render();
+    };
   });
   document.querySelectorAll('.mark-btn').forEach(btn => {
     btn.onclick = () => {
@@ -4919,18 +4989,19 @@ function bindViewEvents() {
   const toggleHint = document.getElementById('toggleHint');
   if (toggleHint) toggleHint.onclick = () => { state.clozePeekHint = !state.clozePeekHint; render(); };
 
-  document.querySelectorAll('.cloze-input').forEach(inp => {
+  const clozeInputs = [...document.querySelectorAll('input[data-bidx]')];
+  clozeInputs.forEach((inp, i) => {
     inp.oninput = (e) => {
       state.clozeValues[Number(e.target.dataset.bidx)] = e.target.value;
-      if (state.clozeChecked) {
-        e.target.classList.remove('cloze-ok', 'cloze-err');
-      }
+      if (state.clozeChecked) e.target.classList.remove('cloze-ok', 'cloze-err');
     };
     inp.onkeydown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault(); state.clozeChecked = true; render();
+      } else if (e.key === 'Enter') {
         e.preventDefault();
-        state.clozeChecked = true;
-        render();
+        if (clozeInputs[i + 1]) clozeInputs[i + 1].focus();
+        else { state.clozeChecked = true; render(); }
       }
     };
   });
@@ -5002,18 +5073,25 @@ function bindViewEvents() {
   }
   const btnStarter = document.getElementById('btnInsertAcmStarter');
   if (btnStarter) btnStarter.onclick = () => {
+    if (state.acmBlindCode.trim() && !confirm('当前编辑器已有代码，确定用 Main 空壳覆盖吗？')) return;
     state.acmBlindCode = `import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        \n    }\n}`;
     render();
   };
   const btnAcmBlindAns = document.getElementById('btnToggleAcmBlindAns');
   if (btnAcmBlindAns) btnAcmBlindAns.onclick = () => { state.acmBlindShowAns = !state.acmBlindShowAns; render(); };
-  document.querySelectorAll('input[data-acmbidx]').forEach(inp => {
+  const acmInputs = [...document.querySelectorAll('input[data-acmbidx]')];
+  acmInputs.forEach((inp, i) => {
     inp.oninput = (e) => {
       state.acmValues[Number(e.target.dataset.acmbidx)] = e.target.value;
       if (state.acmChecked) e.target.classList.remove('cloze-ok', 'cloze-err');
     };
     inp.onkeydown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); state.acmChecked = true; render(); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (acmInputs[i + 1]) acmInputs[i + 1].focus();
+        else { state.acmChecked = true; render(); }
+      }
     };
   });
   document.querySelectorAll('.acm-peek-one').forEach(btn => {
@@ -5071,13 +5149,19 @@ function bindViewEvents() {
     state.apiChecked = false;
     render();
   };
-  document.querySelectorAll('input[data-akey]').forEach(inp => {
+  const apiInputs = [...document.querySelectorAll('input[data-akey]')];
+  apiInputs.forEach((inp, i) => {
     inp.oninput = (e) => {
       state.apiValues[e.target.dataset.akey] = e.target.value;
       if (state.apiChecked) e.target.classList.remove('cloze-ok', 'cloze-err');
     };
     inp.onkeydown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); state.apiChecked = true; render(); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (apiInputs[i + 1]) apiInputs[i + 1].focus();
+        else { state.apiChecked = true; render(); }
+      }
     };
   });
   document.querySelectorAll('.api-peek').forEach(btn => {
@@ -5094,16 +5178,22 @@ function bindViewEvents() {
     };
   });
 
-  // List events
+  // List events（搜索原地刷新列表，不销毁输入框，完美兼容中文输入法 IME！）
   const searchEl = document.getElementById('listSearch');
   if (searchEl) {
-    searchEl.oninput = (e) => {
-      const pos = e.target.selectionStart;
-      state.listQuery = e.target.value;
-      render();
-      const el = document.getElementById('listSearch');
-      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    let composing = false;
+    const applySearch = () => {
+      state.listQuery = searchEl.value;
+      const box = document.getElementById('listContainer');
+      const cnt = document.getElementById('listHitCount');
+      const filtered = getFilteredList();
+      if (box) box.innerHTML = renderListItemsHtml(filtered);
+      if (cnt) cnt.textContent = filtered.length;
+      bindListItemButtons();
     };
+    searchEl.addEventListener('compositionstart', () => { composing = true; });
+    searchEl.addEventListener('compositionend', () => { composing = false; applySearch(); });
+    searchEl.oninput = () => { if (!composing) applySearch(); };
   }
   const tplSel = document.getElementById('listTplSelect');
   if (tplSel) tplSel.onchange = (e) => { state.listTpl = e.target.value; render(); };
@@ -5113,22 +5203,7 @@ function bindViewEvents() {
   document.querySelectorAll('.lst-btn').forEach(btn => {
     btn.onclick = () => { state.listStatus = btn.dataset.lst; render(); };
   });
-  document.querySelectorAll('.cycle-st').forEach(btn => {
-    btn.onclick = () => {
-      const id = Number(btn.dataset.cycle);
-      const order = [null, 'red', 'yellow', 'green'];
-      const cur = state.mastery[id] || null;
-      const nxt = order[(order.indexOf(cur) + 1) % order.length];
-      setMastery(id, nxt);
-      render();
-    };
-  });
-  document.querySelectorAll('.go-reflex').forEach(btn => {
-    btn.onclick = () => loadCard(Number(btn.dataset.goReflex), 'reflex');
-  });
-  document.querySelectorAll('.go-cloze').forEach(btn => {
-    btn.onclick = () => loadCard(Number(btn.dataset.goCloze), 'cloze');
-  });
+  bindListItemButtons();
 }
 
 // ==================== 全局顶栏 & 键盘流 ====================
@@ -5156,12 +5231,17 @@ document.getElementById('btnExport').onclick = () => {
   modal.classList.remove('hidden');
 };
 document.getElementById('closeModal').onclick = () => modal.classList.add('hidden');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
 document.getElementById('copyBackup').onclick = (e) => copyText(document.getElementById('backupText').value, e.target);
 document.getElementById('importBackup').onclick = () => {
   try {
     const obj = JSON.parse(document.getElementById('backupText').value);
-    if (typeof obj !== 'object' || !obj) throw new Error('bad');
-    state.mastery = obj;
+    if (typeof obj !== 'object' || !obj || Array.isArray(obj)) throw new Error('bad');
+    const clean = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (PROB_MAP[Number(k)] && ['red', 'yellow', 'green'].includes(v)) clean[Number(k)] = v;
+    }
+    state.mastery = clean;
     saveMastery();
     modal.classList.add('hidden');
     render();
@@ -5171,22 +5251,22 @@ document.getElementById('importBackup').onclick = () => {
 };
 
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+    modal.classList.add('hidden');
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-  if (state.tab === 'reflex') {
+  if (state.tab === 'reflex' && getReflexPool().length > 0) {
     const k = e.key.toLowerCase();
     if (e.code === 'Space') {
       e.preventDefault();
-      if (!state.reflexFlipped) { state.reflexFlipped = true; render(); }
+      if (!state.reflexFlipped) flipReflexCard();
       else nextReflexCard();
     } else if (!state.reflexFlipped && ['a', 'b', 'c', 'd'].includes(k)) {
       const idx = 'abcd'.indexOf(k);
-      if (state.reflexOptions[idx]) {
-        state.reflexPicked = state.reflexOptions[idx].id;
-        state.reflexFlipped = true;
-        render();
-      }
+      if (state.reflexOptions[idx]) flipReflexCard(state.reflexOptions[idx].id);
     } else if (state.reflexFlipped && k === 'v') {
       state.reflexShowCode = !state.reflexShowCode;
       render();
