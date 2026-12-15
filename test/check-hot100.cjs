@@ -10,6 +10,17 @@ const source = ['bank.js', 'drills.js'].map(file =>
 const { PROBLEMS, TEMPLATES, TOP20_IDS, PROBLEM_DOCS, ACM_SPECS, DRILLS, buildAcmProgram } =
   vm.runInNewContext(source + '\n({PROBLEMS, TEMPLATES, TOP20_IDS, PROBLEM_DOCS, ACM_SPECS, DRILLS, buildAcmProgram})');
 
+const judge = require('../source/hot100/judge.js');
+assert(judge.equivalent(1, '', '[0, 1]', '[1,0]\n'));
+assert(judge.equivalent(5, 'babad', 'bab', 'aba'));
+assert(!judge.equivalent(5, 'babad', 'bab', 'bad'));
+assert(judge.equivalent(49, '', '[[eat, tea], [bat]]', '[[bat],[tea,eat]]'));
+assert(!judge.equivalent(49, '', '[[a, b], [c]]', '[[a,c],[b]]'));
+assert(judge.equivalent(108, '2\n1 2', '1 null 2', '2 1'));
+assert(!judge.equivalent(108, '2\n1 2', '1 null 2', '2 null 1'));
+assert(!judge.equivalent(20, '', 'true', 'false'));
+assert(judge.equivalent(4, '', '1.0', '1'));
+
 assert.equal(PROBLEMS.length, 100);
 assert.equal(new Set(PROBLEMS.map(p => p.id)).size, 100);
 assert.equal(TEMPLATES.length, 16);
@@ -40,14 +51,14 @@ if (process.argv.includes('--java')) {
     execFileSync('javac', ['-encoding', 'UTF-8', ...files], {cwd});
     for (const { id, title } of PROBLEMS) {
       const sample = ACM_SPECS[id];
-      for (const [input, expected] of [[sample.in, sample.out], DRILLS[id]]) {
+      for (const [input, expected] of judge.cases(id, sample, DRILLS[id])) {
         const output = execFileSync('java', ['-cp', '.', 'q' + id + '.Main'], {
           cwd, input: input + '\n', encoding: 'utf8', timeout: 5000
         });
-        assert.equal(output.trimEnd(), expected.trimEnd(), '#' + id + ' ' + title + ' ' + JSON.stringify(input));
+        assert(judge.equivalent(id,input,expected,output), '#' + id + ' ' + title + ' ' + JSON.stringify({input,expected,output}));
       }
     }
-    console.log('Compiled 100 Java programs and verified 200 cases.');
+    console.log('Compiled 100 Java programs and verified all sample, boundary and additional judge cases.');
   } finally {
     fs.rmSync(cwd, { recursive: true, force: true });
   }

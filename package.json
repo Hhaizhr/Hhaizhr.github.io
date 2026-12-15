@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "hexo clean && hexo generate",
+    "build": "hexo clean && hexo generate && node tools/stage-hot100-runtime.cjs",
     "check:theme": "npm run build && node test/check-theme.cjs && node test/check-hot100.cjs",
     "check:hot100": "node test/check-hot100.cjs --java",
     "clean": "hexo clean",
@@ -22,5 +22,8 @@
     "hexo-renderer-ejs": "^2.0.0",
     "hexo-renderer-marked": "^7.0.0",
     "hexo-server": "^3.0.0"
+  },
+  "devDependencies": {
+    "@project516/java-web": "0.1.3"
   }
 }

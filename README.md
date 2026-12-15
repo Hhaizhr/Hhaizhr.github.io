@@ -29,3 +29,9 @@ npm run clean               # 清理生成文件和缓存
 推送到 `main` 或 `master` 后，`.github/workflows/deploy.yml` 自动构建并发布。`node_modules/`、`public/` 和 `db.json` 是已被 Git 忽略的本地产物。
 
 构建会先清理旧输出再重新生成，避免删除或改名后的页面、样式继续留在 `public/`。
+
+### HOT 100：网页 Java 判题
+
+打开 HOT 100，选择「Java 手撕 → ACM 笔试」，写含 `Main.main` 的 Java 程序并点击「提交判题」。浏览器里的独立 Worker 下载并运行 Java 编译器和 JVM，不上传源码，不需要安装 Java 或启动后端。首次提交需要下载 Java 运行环境，可能较慢。每题检查样例和边界用例，部分题有补充用例；这不是力扣的隐藏测试。
+
+运行器为固定版本的 [java-web](https://github.com/Project516/java-web)，构建时复制到 `public/hot100/judge-runtime/`。在线和开发预览都用构建后的目录，例如 `npm ci && npm run build && python3 -m http.server 8000 --directory public` 后打开 `http://localhost:8000/hot100/`。
