@@ -255,6 +255,67 @@ function edit(value) {
     data.drafts[p.id][mode]=value;
     saveProgress();
   }
+  paintJudge();
+}
+let judgeJob = null, lastJudge = null;
+function paintJudge() {
+  const panel = $('#judgeResult'), submit = $('[data-action="judge"]');
+  if (!panel || !submit) return;
+  submit.disabled = !!judgeJob;
+  submit.textContent = judgeJob ? '判题中…' : '提交判题';
+  const result = lastJudge?.session === editorSession() && lastJudge.code === draft() ? lastJudge : null;
+  if (!result) {
+    panel.textContent = judgeJob ? '正在编译并运行用例…' : '';
+    panel.hidden = !judgeJob;
+    return;
+  }
+  panel.hidden = false;
+  if (result.error) {
+    panel.textContent = result.error;
+    return;
+  }
+  const { rows, total } = result;
+  const passed = rows.filter(r => r.status === 'ok').length;
+  const format = (label, value) => `<b>${label}</b><pre>${escapeHTML(value || '（空）')}</pre>`;
+  panel.innerHTML = `<strong>${passed === total ? '全部通过' : '未通过'} · ${passed} / ${total} 组</strong>
+    ${rows.map(({status, name, stdin, expected, stdout, stderr}) => `<details ${status === 'ok' ? '' : 'open'}>
+      <summary>${name}：${Hot100Judge.labels[status]}</summary>
+      ${status === 'wrong' ? format('输入',stdin)+format('预期',expected)+format('实际',stdout) : ''}
+      ${status !== 'ok' && stderr ? format('诊断',stderr) : ''}
+    </details>`).join('')}`;
+}
+async function submitJudge() {
+  if (!Hot100Judge.local()) return showDialog('在本机提交判题',
+    '<p>GitHub Pages 不执行 Java。先在仓库目录启动本机判题器，再打开它提供的页面。本机草稿和线上页面的草稿是分开保存的，请先复制当前代码，或通过设置导出进度。</p><pre>docker pull eclipse-temurin:21-jdk-jammy\npython3 tools/hot100_judge.py</pre><p><a href="http://127.0.0.1:8765/hot100/" target="_blank" rel="noopener">打开本机刷题页</a></p>');
+  const code = draft();
+  if (!code.trim()) return toast('先在编辑器里写 Main.java');
+  if (judgeJob) return;
+  const id = p.id, session = editorSession();
+  const cases = Hot100Judge.cases(id, ACM_SPECS[id], DRILLS[id]);
+  judgeJob = { session };
+  lastJudge = null;
+  paintJudge();
+  try {
+    const response = await fetch('./api/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, inputs: cases.map(([input]) => input + '\n') }),
+      signal: AbortSignal.timeout(100000)
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || '本机判题器请求失败。');
+    lastJudge = { session, code, total: cases.length, rows: payload.cases.map((entry, i) => {
+      const [stdin, expected, name] = cases[i];
+      return { ...entry, stdin, expected, name, status: entry.status === 'ok' &&
+        !Hot100Judge.equivalent(id, stdin, expected, entry.stdout) ? 'wrong' : entry.status };
+    }) };
+  } catch (error) {
+    lastJudge = { session, code, error: error instanceof TypeError ?
+      '无法连接本机判题器，请确认它正在运行。' :
+      error.name === 'TimeoutError' ? '判题请求超时，请稍后重试。' : error.message };
+  } finally {
+    judgeJob = null;
+    paintJudge();
+  }
 }
 function workspace() {
   const acm = ['acm','io'].includes(mode);
@@ -271,7 +332,10 @@ function workspace() {
       <div id="editor"></div>
       <div class="row strip"><small>本机自动保存</small><div class="line">${button('clearDraft','清空','','quiet')}${button('copyDraft','复制','','quiet')}${acm?button('download','下载草稿'):''}</div></div></div>
       <div class="row"><small class="desktop">Tab 缩进 · Esc 后按 Tab 离开编辑器</small>
-      ${mock?button('finish','结束并复盘','','primary'):button('toggle',answer?'收起参考解':'对照参考解','','primary')}</div></section>`;
+      <div class="line">${mock?button('finish','结束并复盘','','primary'):button('toggle',answer?'收起参考解':'对照参考解','','soft')}
+      ${acm ? button('judge','提交判题','','primary') : ''}</div></div>
+      ${acm ? '<aside class="panel judge-result stack" id="judgeResult" role="status" hidden></aside>' : ''}
+      </section>`;
   return `<div class="stack work">${controls}<div class="desk ${coding && answer ? 'compare' : ''}">
     <section class="panel sheet stack">${question(acm)}
       ${!acm && coding ? `<pre class="signature">${escapeHTML(signature(p))}</pre>`:''}
@@ -282,7 +346,7 @@ function workspace() {
     ${coding ? editorHTML : ''}
     <section class="stack solution">
     ${!coding || answer ? codePanel(code,acm?'Main.java · ACM':'Java · 核心方法',!coding && mode!=='full'?p.id+'-'+mode:'') : ''}
-    ${acm?'<small>本页不执行 Java。下载或复制为 Main.java，在本地运行 javac Main.java &amp;&amp; java Main，粘贴输入后发送 EOF。</small>':''}
+    ${mode === 'acm' ? '<small>按本站的输入输出格式判题，须有 Main.main。仅检查本站用例，不是力扣隐藏用例。</small>' : ''}
     </section></div></div>`;
 }
 function listItems(query,quick=false) {
@@ -365,6 +429,7 @@ function render(top=false) {
     if (parent.scrollHeight > parent.clientHeight) parent.scrollTop = el.offsetTop - parent.clientHeight/2;
   }
   if (top) window.scrollTo(0,0);
+  paintJudge();
   resume(); tick();
 }
 
@@ -489,6 +554,7 @@ function handleClick(btn) {
     case 'revealAll': a.values=solutions(); a.values.forEach((_,n)=>a.seen.add(n)); a.checked=true; break;
     case 'copy': return copy(plain(snippets.get(i)));
     case 'sample': return copy([ACM_SPECS[p.id].in,ACM_SPECS[p.id].out,...DRILLS[p.id]][i] + (i%2?'':'\n'));
+    case 'judge': return submitJudge();
     case 'copyDraft': return draft()?copy(draft()):toast('还没有写代码');
     case 'download': return draft()?download(draft(),'Main.java'):toast('还没有写代码');
     case 'hints':

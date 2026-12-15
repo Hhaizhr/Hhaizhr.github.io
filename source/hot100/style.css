@@ -321,3 +321,7 @@ dialog::backdrop {background:#11132d70;backdrop-filter:blur(3px)}
   .desk>.signature {padding:0}
   .focus .desk>.sheet {display:none}
 }
+
+.judge-result[hidden] {display:none}
+.judge-result {gap:8px;overflow-wrap:anywhere}
+.judge-result pre {max-height:180px;overflow:auto;white-space:pre-wrap;margin:4px 0 8px}
