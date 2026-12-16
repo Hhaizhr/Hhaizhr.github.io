@@ -322,6 +322,75 @@ dialog::backdrop {background:#11132d70;backdrop-filter:blur(3px)}
   .focus .desk>.sheet {display:none}
 }
 
-.judge-result[hidden] {display:none}
-.judge-result {gap:8px;overflow-wrap:anywhere}
-.judge-result pre {max-height:180px;overflow:auto;white-space:pre-wrap;margin:4px 0 8px}
+/* Java editor and test console */
+.writing {gap:9px}
+.editor-tools b,.verdict small {display:inline-flex;align-items:center;gap:6px}
+.editor-tools b svg {color:var(--accent)}
+.editor-tools .line {gap:2px}
+.editor-note {padding-inline:6px}
+.editor-note a {color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+#judgeBar,#judgeResult {font-size:13px;padding:11px 15px}
+#judgeBar {position:relative;min-height:61px}
+#judgeBar .line {gap:5px}
+#judgeBar button {gap:5px;min-height:36px;padding:7px 11px}
+#judgeBar .primary {padding-inline:14px}
+#judgeBar kbd {font-size:11px;background:#ffffff1a;border:0;margin-left:4px}
+#judgeBar progress {position:absolute;bottom:0;left:0;height:3px;width:100%;accent-color:var(--btn);border:0;background:var(--soft)}
+#judgeBar progress::-webkit-progress-bar {background:var(--soft)}
+#judgeBar progress::-webkit-progress-value {background:var(--btn);transition:width .2s}
+.spinner {border:2px solid var(--tile);border-top-color:var(--accent);border-radius:50%;width:16px;height:16px;animation:spin .8s linear infinite;margin:0 6px}
+@keyframes spin {to {transform:rotate(360deg)}}
+#judgeResult {border-top:1px solid var(--line);padding-bottom:15px;scroll-margin-bottom:14px}
+#judgeResult p {font-size:12px;margin:6px 0 10px}
+#judgeResult textarea {display:block;font:13px/1.7 var(--mono);background:var(--code)}
+#judgeResult .square {width:28px;height:28px}
+.pass {--tone:var(--green)}
+.fail,.diagnostic {--tone:var(--red)}
+.skipped {--tone:var(--muted)}
+.verdict {font-variant-numeric:tabular-nums}
+.verdict strong {color:var(--tone);font-size:17px}
+.verdict span:not(.seal) {color:var(--secondary)}
+.verdict small svg {width:14px}
+.seal {display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone);height:30px;width:30px;border-radius:50%}
+.seal svg,.case-tabs svg {stroke-width:2.6}
+.verdict .prior,.outdated [data-action=errorLine] {display:none}
+.outdated .prior {display:inline-flex;color:var(--yellow)}
+.case-tabs {margin-top:12px;gap:6px}
+.case-tabs button {gap:4px;border-color:transparent;background:var(--bg);font-size:12px;border-radius:7px;padding:6px 10px}
+.case-tabs svg {width:14px;height:14px;color:var(--tone)}
+.case-tabs .chosen {background:color-mix(in srgb,var(--tone) 9%,transparent);border-color:color-mix(in srgb,var(--tone) 40%,transparent);color:var(--tone);font-weight:600}
+.io-grid {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.io {margin-top:12px;background:var(--bg);border-radius:9px;padding:9px 12px;min-width:0}
+.io small {display:block;font-weight:500;margin-bottom:4px}
+.io pre {max-height:130px;overflow:auto;line-height:1.6}
+.io pre span {color:var(--muted)}
+.io.fail,.io.diagnostic {background:color-mix(in srgb,var(--tone) 7%,transparent)}
+.io:is(.fail,.diagnostic) small {color:var(--tone)}
+.report-actions:not(:empty) {margin-top:9px;justify-content:flex-end}
+.report-actions button {font-size:12px;gap:5px}
+.report-actions svg {width:14px}
+@media (min-width:921px) {
+  .writing .console-open #editor .cm-editor {height:clamp(230px,calc(100dvh - 568px),580px)}
+  .focus .writing .console-open #editor .cm-editor {height:clamp(230px,calc(100dvh - 465px),680px)}
+}
+@media (max-width:640px) {
+  .editor-tools b svg,#judgeBar kbd {display:none}
+  .editor-tools .square {width:27px}
+  .editor-tools .line,#judgeBar .line {gap:1px}
+  #judgeBar,#judgeResult {gap:4px;padding:10px}
+  #judgeBar button,#judgeBar .primary {font-size:12px;padding:7px}
+  .case-tabs {gap:3px}
+  .case-tabs button {padding:6px}
+  .io-grid {grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+  .io-grid .io {margin-top:0;padding:8px 10px}
+  .io-grid .io:first-child {grid-column:1/-1}
+  .io-grid .io:nth-child(2):last-child {grid-column:1/-1}
+  .verdict,.verdict .line {gap:4px}
+  .verdict strong {font-size:15px}
+  .verdict span {font-size:12px}
+}
+@media (prefers-reduced-motion:reduce) {.spinner {animation:none}}
+.io mark {color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,transparent);border-radius:3px;font-weight:600}
+@media (max-width:420px) {
+  #judgeBar:has([data-action=runInput]) [data-action=showResult] {display:none}
+}

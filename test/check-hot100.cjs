@@ -18,6 +18,8 @@ assert(judge.equivalent(49, '', '[[eat, tea], [bat]]', '[[bat],[tea,eat]]'));
 assert(!judge.equivalent(49, '', '[[a, b], [c]]', '[[a,c],[b]]'));
 assert(judge.equivalent(108, '2\n1 2', '1 null 2', '2 1'));
 assert(!judge.equivalent(108, '2\n1 2', '1 null 2', '2 null 1'));
+assert(judge.equivalent(108, '5\n-10 -3 0 5 9', '0 -10 5 -3 9', '0 -3 9 -10 5'));
+assert(!judge.equivalent(108, '5\n-10 -3 0 5 9', '0 -10 5 -3 9', '0 -3 9 5 -10'));
 assert(!judge.equivalent(20, '', 'true', 'false'));
 assert(judge.equivalent(4, '', '1.0', '1'));
 
@@ -28,6 +30,11 @@ assert.equal(TOP20_IDS.size, 20);
 for (const id of TOP20_IDS) assert(PROBLEMS.some(p => p.id === id));
 for (const p of PROBLEMS) {
   assert(TEMPLATES.some(t => t.id === p.tpl), p.title);
+  const method = p.code.replaceAll('§§','');
+  const wrapped = buildAcmProgram(p, method);
+  assert.equal(wrapped.code.split('\n').slice(wrapped.offset, wrapped.offset + method.split('\n').length).join('\n'), method);
+  const cases = judge.cases(p.id, ACM_SPECS[p.id], DRILLS[p.id]);
+  assert.equal(new Set(cases.map(([input])=>input)).size, cases.length, p.title);
   const { detail, slug, ex } = PROBLEM_DOCS[p.id];
   assert(detail && slug && ex && ACM_SPECS[p.id].desc, p.title);
   assert.equal(DRILLS[p.id].length, 4);
@@ -41,24 +48,27 @@ console.log('Validated 100 problems, drills, code blanks and template references
 if (process.argv.includes('--java')) {
   const cwd = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hot100-'));
   try {
-    const files = PROBLEMS.map(p => {
-      const dir = 'q' + p.id;
+    const programs = PROBLEMS.flatMap(p => [
+      {p, dir:'acm'+p.id, code:buildAcmProgram(p).replaceAll('§§', '')},
+      {p, dir:'method'+p.id, code:buildAcmProgram(p, p.code.replaceAll('§§','')).code}
+    ]);
+    const files = programs.map(({dir,code}) => {
       fs.mkdirSync(path.join(cwd, dir));
       const file = dir + '/Main.java';
-      fs.writeFileSync(path.join(cwd, file), 'package ' + dir + ';\n' + buildAcmProgram(p).replaceAll('§§', ''));
+      fs.writeFileSync(path.join(cwd, file), 'package ' + dir + ';\n' + code);
       return file;
     });
     execFileSync('javac', ['-encoding', 'UTF-8', ...files], {cwd});
-    for (const { id, title } of PROBLEMS) {
+    for (const {p:{id,title},dir} of programs) {
       const sample = ACM_SPECS[id];
       for (const [input, expected] of judge.cases(id, sample, DRILLS[id])) {
-        const output = execFileSync('java', ['-cp', '.', 'q' + id + '.Main'], {
+        const output = execFileSync('java', ['-cp', '.', dir + '.Main'], {
           cwd, input: input + '\n', encoding: 'utf8', timeout: 5000
         });
         assert(judge.equivalent(id,input,expected,output), '#' + id + ' ' + title + ' ' + JSON.stringify({input,expected,output}));
       }
     }
-    console.log('Compiled 100 Java programs and verified all sample, boundary and additional judge cases.');
+    console.log('Compiled 100 ACM programs and 100 method submissions and verified all sample, boundary and additional judge cases.');
   } finally {
     fs.rmSync(cwd, { recursive: true, force: true });
   }
@@ -102,3 +112,8 @@ for (const days of [3, 7, 14, 30, 30]) {
 model.data.drafts[3] = {blind:'int a;',acm:'class Main {}'};
 assert.deepEqual(model.readBackup(JSON.parse(JSON.stringify(model.data))).drafts[3], {blind:'int a;',acm:'class Main {}'});
 console.log('Verified backup migration, spaced review, search, signatures and quiz choices.');
+
+require('./check-hot100-runner.cjs')().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

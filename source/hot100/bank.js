@@ -2826,10 +2826,9 @@ function indentBlock(code, spaces) {
   return code.split('\n').map(l => (l.length ? pad + l : '')).join('\n');
 }
 
-function buildAcmProgram(p) {
+function buildAcmProgram(p, submission) {
   const sp = ACM_SPECS[p.id];
-  const coreClean = p.code.replace(/§§([\s\S]*?)§§/g, '$1');
-  const isClassCore = coreClean.trim().startsWith('class ');
+  const receiver = submission === undefined ? "Main" : "Solution";
   const helpers = [];
   const addHelper = (h) => { if (!helpers.includes(h)) helpers.push(h); };
   let mainBody = '';
@@ -2848,7 +2847,7 @@ function buildAcmProgram(p) {
     return `${callExpr};`;
   };
 
-  const call = (args) => `new Main().${sp.fn}(${args})`;
+  const call = (args) => `new ${receiver}().${sp.fn}(${args})`;
   const k = sp.kind;
 
   if (k === 'arr') {
@@ -2958,7 +2957,7 @@ function buildAcmProgram(p) {
   } else if (k === 'list_inter') {
     mainBody = `ListNode a = buildList(sc.nextLine()), b = buildList(sc.nextLine()), c = §§buildList(sc.nextLine())§§;
         a = link(a, c); b = §§link(b, c)§§;
-        ListNode r = new Main().getIntersectionNode(a, b);
+        ListNode r = new ${receiver}().getIntersectionNode(a, b);
         System.out.println(r == null ? "null" : r.val);`;
     addHelper('ListNode'); addHelper('buildList'); addHelper('link');
   } else if (k === 'list_random') {
@@ -2969,7 +2968,7 @@ function buildAcmProgram(p) {
             if (i + 1 < n) a[i].next = a[i + 1];
             if (ri[i] >= 0) §§a[i].random = a[ri[i]]§§;
         }
-        for (Node c = new Main().copyRandomList(n == 0 ? null : a[0]); c != null; c = c.next)
+        for (Node c = new ${receiver}().copyRandomList(n == 0 ? null : a[0]); c != null; c = c.next)
             System.out.print(c.val + ":" + (c.random == null ? "null" : c.random.val) + " ");`;
     addHelper('RandomNode');
   } else if (k === 'tree') {
@@ -2985,7 +2984,7 @@ function buildAcmProgram(p) {
     mainBody = `String[] pq = sc.nextLine().trim().split("\\\\s+");
         TreeNode root = §§buildTree(sc.nextLine())§§;
         TreeNode p = find(root, Integer.parseInt(pq[0])), q = §§find(root, Integer.parseInt(pq[1]))§§;
-        System.out.println(new Main().lowestCommonAncestor(root, p, q).val);`;
+        System.out.println(new ${receiver}().lowestCommonAncestor(root, p, q).val);`;
     addHelper('TreeNode'); addHelper('buildTree'); addHelper('find');
   } else if (k === 'design_lru') {
     mainBody = `LRUCache lru = §§new LRUCache(sc.nextInt())§§;
@@ -3023,8 +3022,8 @@ function buildAcmProgram(p) {
   if (sp.ret === 'tree_right') addHelper('TreeNode');
 
   const helperCodeMap = {
-    ListNode: `static class ListNode { int val; ListNode next; ListNode(int v) { val = v; } ListNode(int v, ListNode n) { val = v; next = n; } }`,
-    TreeNode: `static class TreeNode { int val; TreeNode left, right; TreeNode(int v) { val = v; } }`,
+    ListNode: `static class ListNode { int val; ListNode next; ListNode() {} ListNode(int v) { val = v; } ListNode(int v, ListNode n) { val = v; next = n; } }`,
+    TreeNode: `static class TreeNode { int val; TreeNode left, right; TreeNode() {} TreeNode(int v) { val = v; } TreeNode(int v, TreeNode l, TreeNode r) { val = v; left = l; right = r; } }`,
     RandomNode: `static class Node { int val; Node next, random; Node(int v) { val = v; } }`,
     buildList: `static ListNode buildList(String s) {\n    ListNode d = new ListNode(0), p = d;\n    for (String x : s.trim().split("\\\\s+")) if (!x.isEmpty()) { p.next = new ListNode(Integer.parseInt(x)); p = p.next; }\n    return d.next;\n}`,
     link: `static ListNode link(ListNode h, ListNode t) {\n    if (h == null) return t;\n    ListNode p = h; while (p.next != null) p = p.next; p.next = t; return h;\n}`,
@@ -3034,11 +3033,7 @@ function buildAcmProgram(p) {
   };
 
   const helperBlocks = helpers.map(h => indentBlock(helperCodeMap[h], 4)).join('\n');
-  const coreBlock = isClassCore
-    ? indentBlock('static ' + coreClean.trim(), 4)
-    : indentBlock(coreClean.trim(), 4);
-
-  return `import java.util.*;
+  const driver = `import java.util.*;
 
 public class Main {
 ${helperBlocks ? helperBlocks + '\n\n' : ''}    public static void main(String[] args) {
@@ -3046,11 +3041,25 @@ ${helperBlocks ? helperBlocks + '\n\n' : ''}    public static void main(String[]
         ${mainBody}
     }
 
-    // ===== 核心题解 =====
+  `;
+  if (submission !== undefined) {
+    // Only the driver is generated. Keep the user's text and original line breaks intact.
+    const imports = [];
+    const body = submission.replace(/^[ \t]*import[ \t]+(?:static[ \t]+)?[\w.$*]+[ \t]*;/gm, line => {
+      imports.push(line);
+      return '';
+    });
+    const wrapped = k.startsWith('design_') || /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(?:(?:public|final)\s+)*class\s+Solution\b/.test(body);
+    const prefix = imports.join('\n') + '\n' + driver.replaceAll('§§', '') +
+      (wrapped ? 'static\n' : 'static class Solution {\n');
+    return { code: prefix + body + (wrapped ? '\n}' : '\n    }\n}'), offset: prefix.split('\n').length - 1 };
+  }
+  const core = p.code.replaceAll('§§', '').trim();
+  const coreBlock = indentBlock(core.startsWith('class ') ? 'static ' + core : core, 4);
+  return `${driver}  // ===== 核心题解 =====
 ${coreBlock}
 }`;
 }
-
 
 // ==================== 16大模板场景示例 & 全部100题完整题面/示例/力扣原题链接 ====================
 const TPL_DEMOS = {

@@ -3,6 +3,9 @@ const $ = selector => document.querySelector(selector);
 const root = $('#main'), modal = $('dialog');
 const escapeHTML = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icons = {
+  play:'M6 4v16l14-8z', stop:'M5 5h14v14H5z', terminal:'M4 5l7 7-7 7m9 0h7',
+  trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   bolt:'M13 2 4 14h7l-1 8 10-13h-8z',
   code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
   list:'M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1',
@@ -255,60 +258,7 @@ function edit(value) {
     data.drafts[p.id][mode]=value;
     saveProgress();
   }
-  paintJudge();
-}
-let judgeJob = null, lastJudge = null;
-function paintJudge() {
-  const panel = $('#judgeResult'), submit = $('[data-action="judge"]');
-  if (!panel || !submit) return;
-  submit.disabled = !!judgeJob;
-  submit.textContent = judgeJob ? '判题中…' : '提交判题';
-  const result = lastJudge?.session === editorSession() && lastJudge.code === draft() ? lastJudge : null;
-  if (!result) {
-    panel.textContent = judgeJob?.stage || '';
-    panel.hidden = !judgeJob;
-    return;
-  }
-  panel.hidden = false;
-  if (result.error) {
-    panel.textContent = result.error;
-    return;
-  }
-  const { rows, total } = result;
-  const passed = rows.filter(r => r.status === 'ok').length;
-  const format = (label, value) => `<b>${label}</b><pre>${escapeHTML(value || '（空）')}</pre>`;
-  panel.innerHTML = `<strong>${passed === total ? '全部通过' : '未通过'} · ${passed} / ${total} 组</strong>
-    ${rows.map(({status, name, stdin, expected, stdout, stderr}) => `<details ${status === 'ok' ? '' : 'open'}>
-      <summary>${name}：${Hot100Judge.labels[status]}</summary>
-      ${status === 'wrong' ? format('输入',stdin)+format('预期',expected)+format('实际',stdout) : ''}
-      ${status !== 'ok' && stderr ? format('诊断',stderr) : ''}
-    </details>`).join('')}`;
-}
-async function submitJudge() {
-  const code = draft();
-  if (!code.trim()) return toast('先在编辑器里写 Main.java');
-  if (judgeJob) return;
-  const id = p.id, session = editorSession();
-  const cases = Hot100Judge.cases(id, ACM_SPECS[id], DRILLS[id]);
-  judgeJob = { session, stage: '正在准备判题…' };
-  lastJudge = null;
-  paintJudge();
-  try {
-    const results = await BrowserJudge.submit(code, cases.map(([input]) => input + '\n'), stage => {
-      judgeJob.stage = stage;
-      paintJudge();
-    });
-    lastJudge = { session, code, total: cases.length, rows: results.map((entry, i) => {
-      const [stdin, expected, name] = cases[i];
-      return { ...entry, stdin, expected, name: ['compile','compile-timeout','runner'].includes(entry.status) ? '提交' : name, status: entry.status === 'ok' &&
-        !Hot100Judge.equivalent(id, stdin, expected, entry.stdout) ? 'wrong' : entry.status };
-    }) };
-  } catch (error) {
-    lastJudge = { session, code, error: error.message || '当前浏览器无法运行 Java 判题。' };
-  } finally {
-    judgeJob = null;
-    paintJudge();
-  }
+  JudgePanel.edited();
 }
 function workspace() {
   const acm = ['acm','io'].includes(mode);
@@ -318,17 +268,21 @@ function workspace() {
   const controls = mock ? `<div class="row panel mock"><h3>${acm?'ACM 笔试':'面试手写'} · ${Number(mock.minutes)} 分钟</h3><span class="time">${icon('clock')}<b id="clock"></b></span>${button('finish','结束并复盘','','primary')}</div>` :
     `<div class="row"><div class="line problemNav">${button('prev',icon('left'),'','square','上一题')}${button('search','#'+p.id+' '+p.title+' ⌄','','selector')}${button('seq',icon('arrow'),'','square','下一题')}</div>
       <div class="filters">${choices(modes,mode,'mode')}</div></div>`;
-  const editorHTML = `<section class="stack writing"><div class="codebox"><div class="row strip"><b>${draftTitle}</b>
+  const editorHTML = `<section class="stack writing"><div class="codebox">
+      <div class="row strip editor-tools"><b>${icon('code')}${draftTitle}</b>
       <div class="line">${button('starter',acm?'插入 Main':'插入签名','','quiet')}
       ${mock?'<small>补全已关</small>':button('hints',data.hints?'补全开':'补全关','','quiet')}
+      ${button('copyDraft',icon('copy'),'','square','复制代码')}
+      ${acm?button('download',icon('download'),'','square','下载 Main.java'):''}
+      ${button('clearDraft',icon('trash'),'','square','清空草稿')}
       ${button('focus',icon('focus'),'','square',focusMode?'退出专注':'专注模式')}</div></div>
       <div id="editor"></div>
-      <div class="row strip"><small>本机自动保存</small><div class="line">${button('clearDraft','清空','','quiet')}${button('copyDraft','复制','','quiet')}${acm?button('download','下载草稿'):''}</div></div></div>
-      <div class="row"><small class="desktop">Tab 缩进 · Esc 后按 Tab 离开编辑器</small>
-      <div class="line">${mock?button('finish','结束并复盘','','primary'):button('toggle',answer?'收起参考解':'对照参考解','','soft')}
-      ${acm ? button('judge','提交判题','','primary') : ''}</div></div>
-      ${acm ? '<aside class="panel judge-result stack" id="judgeResult" role="status" hidden></aside>' : ''}
-      </section>`;
+      <div id="judgeBar" class="row"></div>
+      <div id="judgeResult" role="region" aria-label="运行与判题" hidden></div>
+    </div>
+    <div class="row editor-note"><small>本机自动保存 · ${acm?'完整程序':'自动处理输入输出'} · <a href="./judge-runtime/SOURCE.txt" title="Java 运行器源码和许可">本地判题</a></small>
+      ${mock?button('finish','结束并复盘','','soft'):button('toggle',answer?'收起参考解':'对照参考解','','text')}</div>
+    </section>`;
   return `<div class="stack work">${controls}<div class="desk ${coding && answer ? 'compare' : ''}">
     <section class="panel sheet stack">${question(acm)}
       ${!acm && coding ? `<pre class="signature">${escapeHTML(signature(p))}</pre>`:''}
@@ -339,7 +293,6 @@ function workspace() {
     ${coding ? editorHTML : ''}
     <section class="stack solution">
     ${!coding || answer ? codePanel(code,acm?'Main.java · ACM':'Java · 核心方法',!coding && mode!=='full'?p.id+'-'+mode:'') : ''}
-    ${mode === 'acm' ? '<small>Java 在浏览器中编译运行，源码不上传。首次加载较慢，仅检查本站用例。<a href="./judge-runtime/SOURCE.txt">运行器源码和许可</a></small>' : ''}
     </section></div></div>`;
 }
 function listItems(query,quick=false) {
@@ -422,7 +375,7 @@ function render(top=false) {
     if (parent.scrollHeight > parent.clientHeight) parent.scrollTop = el.offsetTop - parent.clientHeight/2;
   }
   if (top) window.scrollTo(0,0);
-  paintJudge();
+  JudgePanel.mount();
   resume(); tick();
 }
 
@@ -430,6 +383,7 @@ function shortcuts() {
   showDialog('快捷键',`<p>/ 搜题　 ·　 ? 快捷键　 ·　 Esc 关闭弹窗</p>
     <p>速练中按 A / B / C / D 选思路，空格翻卡或继续，→ 换题，V 展开代码。</p>
     <p>翻卡或手写后按 1 不会、2 不熟、3 掌握并继续。编辑时不触发这些快捷键。</p>
+    <p>编辑器内 ⌘ / Ctrl + Enter 提交判题，自测输入框内用同一快捷键运行。</p>
     <p>填空时 Enter 去下一空，⌘ / Ctrl + Enter 核对。编辑器内 Tab 缩进或接受提示，Shift + Tab 减少缩进。</p>`);
 }
 function settings() {
@@ -547,7 +501,9 @@ function handleClick(btn) {
     case 'revealAll': a.values=solutions(); a.values.forEach((_,n)=>a.seen.add(n)); a.checked=true; break;
     case 'copy': return copy(plain(snippets.get(i)));
     case 'sample': return copy([ACM_SPECS[p.id].in,ACM_SPECS[p.id].out,...DRILLS[p.id]][i] + (i%2?'':'\n'));
-    case 'judge': return submitJudge();
+    case 'judge': case 'selfTest': case 'runInput': case 'stopJudge': case 'judgeCase':
+    case 'showResult': case 'hideResult': case 'useInput': case 'errorLine':
+      return JudgePanel.action(action,i);
     case 'copyDraft': return draft()?copy(draft()):toast('还没有写代码');
     case 'download': return draft()?download(draft(),'Main.java'):toast('还没有写代码');
     case 'hints':

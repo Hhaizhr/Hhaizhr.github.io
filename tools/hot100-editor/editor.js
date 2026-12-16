@@ -46,6 +46,12 @@ export function mount(parent, doc, enabled, onChange) {
   ]});
   return {
     text() { return view.state.doc.toString(); },
+    goToLine(number) {
+      const line = view.state.doc.line(Math.max(1, Math.min(number, view.state.doc.lines)));
+      view.dispatch({selection:{anchor:line.from, head:line.to}, scrollIntoView:true});
+      view.focus();
+      parent.scrollIntoView({block:'nearest'});
+    },
     setHints(on) {
       enabled = on;
       if (!on) closeCompletion(view);

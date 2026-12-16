@@ -1,7 +1,7 @@
 // Browser-side judging rules. The local runner receives only the code and stdin.
 const Hot100Judge = (() => {
   const labels = {
-    ok: '通过', wrong: '答案错误', compile: '编译错误', runtime: '运行错误',
+    ok: '通过', skipped: '未运行', wrong: '答案错误', compile: '编译错误', runtime: '运行错误',
     timeout: '运行超时', 'compile-timeout': '编译超时', output: '输出超限', runner: '判题器不可用'
   };
   const extra = {
@@ -9,7 +9,7 @@ const Hot100Judge = (() => {
     3: ['abba', '2'],
     11: ['5\n5 1 1 1 5', '20'],
     15: ['5\n-2 0 0 2 2', '[[-2, 0, 2]]'],
-    20: ['([)]', 'false'],
+    20: ['{[()]}', 'true'],
     21: ['1 4\n2 3', '1 2 3 4'],
     33: ['5 3\n6 8 1 2 4', '-1'],
     42: ['6\n0 2 0 2 0 3', '4'],
@@ -63,20 +63,26 @@ const Hot100Judge = (() => {
   function balancedBst(input, output) {
     const values = input.trim().split(/\s+/).map(Number).slice(1);
     const tokens = output.trim().split(/\s+/);
+    // The problem's printTree skips null children. Reconstruct such a BST by
+    // checking each next value against the bounds of the remaining BFS slots.
+    const compact = !tokens.includes('null');
     const node = token => token == null || token === 'null' ? null :
       /^-?\d+$/.test(token) ? { value: Number(token), children: [] } : undefined;
-    const root = node(tokens[0]), queue = [root], seen = new Set();
+    const root = node(tokens[0]), queue = [[root,-Infinity,Infinity]], seen = new Set();
     if (!root) return false;
     let index = 1;
     for (let i = 0; i < queue.length; i++) {
-      const current = queue[i];
+      const [current,min,max] = queue[i];
       if (seen.has(current.value)) return false;
       seen.add(current.value);
       for (let side = 0; side < 2; side++) {
-        const child = node(tokens[index++]);
+        const low = side ? current.value : min, high = side ? max : current.value;
+        let child = node(tokens[index]);
         if (child === undefined) return false;
+        if (compact && child && (child.value <= low || child.value >= high)) child = null;
+        else index++;
         current.children.push(child);
-        if (child !== null) queue.push(child);
+        if (child !== null) queue.push([child,low,high]);
       }
       if (queue.length > values.length) return false;
     }
